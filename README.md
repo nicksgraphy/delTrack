@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DelTrack
 
-## Getting Started
+Personal consumer package tracking web application built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **shadcn/ui**, **Leaflet (OpenStreetMap)**, **Supabase / PostgreSQL**, and **AfterShip**.
 
-First, run the development server:
+## Key Features
+
+- **Live Multi-Carrier Tracking:** Automatic carrier detection with check-digit verification (UPS, USPS, FedEx, DHL, Amazon, OnTrac, LaserShip, Canada Post, Royal Mail) + server-side AfterShip syncing and idempotent checkpoint storage in Supabase.
+- **Interactive GPS Route Map:** Keyless OpenStreetMap view per package that opens recentered on the package's current location, plots exact checkpoint GPS coordinates, and switches cleanly between current zoom and full route.
+- **Mobile-First PWA:** Installable via **Add to Home Screen** (`/manifest.webmanifest`, dynamic app icons) with native-feel **swipe-down-to-refresh**.
+- **Personal Passcode Lock:** Optional single-owner passcode gate (`APP_PASSCODE`) protecting pages and API routes with a 30-day `HttpOnly` HMAC-signed session cookie.
+- **Automatic Webhook Updates:** `POST /api/webhooks/aftership` verifies AfterShip's `aftership-hmac-sha256` signature and automatically updates Supabase when carriers scan your packages.
+- **Light / System / Dark Theme:** Zero-flash theme preference inside the Profile & Settings menu.
+
+## Local Setup
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Run `supabase/migrations/001_init_deltrack.sql` in your Supabase **SQL Editor**.
+3. Copy `.env.example` to `.env.local` and fill in your credentials (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `TRACKING_PROVIDER=aftership`, `TRACKING_API_KEY`).
+4. Start the dev server:
+   ```bash
+   npm run dev
+   ```
+
+## Deploying to Vercel + Your Custom Domain
+
+1. Push `deltrack/` to GitHub (never commit `.env.local` — it is gitignored).
+2. Import the repository at [vercel.com](https://vercel.com) (Hobby plan is free for personal use).
+3. Add these **Environment Variables** in Vercel:
+   - `SUPABASE_URL`
+   - `SUPABASE_SECRET_KEY`
+   - `TRACKING_PROVIDER` = `aftership`
+   - `TRACKING_API_KEY`
+   - `APP_PASSCODE` *(choose a strong private passcode to protect your domain)*
+   - `APP_SESSION_SECRET` *(optional random string)*
+   - `AFTERSHIP_WEBHOOK_SECRET` *(after adding the webhook below)*
+4. In Vercel → **Settings → Domains**, add your custom domain and configure the DNS record shown by Vercel.
+5. *(Optional automatic updates)* In AfterShip → **Settings → Webhooks**, add:
+   - URL: `https://your-domain.com/api/webhooks/aftership`
+   - Copy the webhook secret into Vercel as `AFTERSHIP_WEBHOOK_SECRET` and redeploy.
+
+## Scripts
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev       # Local development server
+npm test          # Unit tests (carrier detection, validation, auth, webhooks, mappers, geo)
+npm run lint      # ESLint
+npm run build     # Production build
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

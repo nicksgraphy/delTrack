@@ -1,26 +1,446 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.85);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.3);
+  --radius-2xl: calc(var(--radius) * 1.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Minimal Mono Segmented Theme — Light Mode (Yellow/Orange Brand) */
+:root,
+:root[data-theme="light"] {
+  --background: #f3f3f0;
+  --foreground: #111113;
+  --card: #ffffff;
+  --card-foreground: #111113;
+  --popover: #ffffff;
+  --popover-foreground: #111113;
+  --primary: #111113;
+  --primary-foreground: #ffffff;
+  --secondary: #eeede9;
+  --secondary-foreground: #222329;
+  --muted: #efeeea;
+  --muted-foreground: #6e707a;
+  --accent: #fff3d6;
+  --accent-foreground: #9a3412;
+  --destructive: #e11d48;
+  --border: #e4e3de;
+  --input: #e4e3de;
+  --ring: #f59e0b;
+  --radius: 0.85rem;
+
+  --card-shadow: 0 1px 2px rgba(17, 17, 19, 0.03), 0 4px 12px rgba(17, 17, 19, 0.02);
+  --card-shadow-hover: 0 4px 14px rgba(17, 17, 19, 0.06), 0 1px 3px rgba(17, 17, 19, 0.04);
+
+  /* Signature Yellow-to-Orange Brand Surfaces */
+  --brand-gradient: linear-gradient(135deg, #fde047 0%, #fbbf24 50%, #fb923c 100%);
+  --brand-solid: #fbbf24;
+  --brand-fg: #111113;
+  --brand-muted: rgba(17, 17, 19, 0.7);
+  --brand-track: rgba(17, 17, 19, 0.16);
+
+  /* Harmonized Colorful Icon Badges (Light) */
+  --icon-brand-bg: #fef3c7;
+  --icon-brand-fg: #d97706;
+  --icon-brand-border: #fde68a;
+  --icon-blue-bg: #dbeafe;
+  --icon-blue-fg: #1d4ed8;
+  --icon-blue-border: #bfdbfe;
+  --icon-orange-bg: #ffedd5;
+  --icon-orange-fg: #ea580c;
+  --icon-orange-border: #fed7aa;
+  --icon-green-bg: #dcfce7;
+  --icon-green-fg: #15803d;
+  --icon-green-border: #bbf7d0;
+  --icon-rose-bg: #ffe4e6;
+  --icon-rose-fg: #e11d48;
+  --icon-rose-border: #fecdd3;
+  --icon-violet-bg: #ede9fe;
+  --icon-violet-fg: #6d28d9;
+  --icon-violet-border: #ddd6fe;
+  --icon-teal-bg: #ccfbf1;
+  --icon-teal-fg: #0f766e;
+  --icon-teal-border: #99f6e4;
+
+  /* Harmonized Semantic Status Tokens (Light) */
+  --tint-delivered-bg: #dcfce7;
+  --tint-delivered-border: #bbf7d0;
+  --tint-delivered-title: #14532d;
+  --tint-delivered-sub: #15803d;
+  --tint-delivered-dot: #16a34a;
+
+  --tint-transit-bg: #dbeafe;
+  --tint-transit-border: #bfdbfe;
+  --tint-transit-title: #1e3a8a;
+  --tint-transit-sub: #1d4ed8;
+  --tint-transit-dot: #2563eb;
+
+  --tint-ofd-bg: #ffedd5;
+  --tint-ofd-border: #fed7aa;
+  --tint-ofd-title: #7c2d12;
+  --tint-ofd-sub: #c2410c;
+  --tint-ofd-dot: #f97316;
+
+  --tint-exception-bg: #ffe4e6;
+  --tint-exception-border: #fecdd3;
+  --tint-exception-title: #881337;
+  --tint-exception-sub: #be123c;
+  --tint-exception-dot: #e11d48;
+
+  --tint-pending-bg: #eceef2;
+  --tint-pending-border: #dde0e7;
+  --tint-pending-title: #1f2937;
+  --tint-pending-sub: #4b5563;
+  --tint-pending-dot: #6b7280;
+
+  color-scheme: light;
+}
+
+/* Minimal Mono Segmented Theme — Dark Mode (Yellow/Orange Brand) */
+:root[data-theme="dark"],
+.dark {
+  --background: #0b0b0d;
+  --foreground: #f4f4f6;
+  --card: #141418;
+  --card-foreground: #f4f4f6;
+  --popover: #18181d;
+  --popover-foreground: #f4f4f6;
+  --primary: #f4f4f6;
+  --primary-foreground: #0b0b0d;
+  --secondary: #1e1e24;
+  --secondary-foreground: #dcdce2;
+  --muted: #1c1c22;
+  --muted-foreground: #90929f;
+  --accent: rgba(251, 191, 36, 0.16);
+  --accent-foreground: #fde047;
+  --destructive: #fb7185;
+  --border: #26262e;
+  --input: #282832;
+  --ring: #fbbf24;
+
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.2);
+  --card-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.45);
+
+  /* Signature Yellow-to-Orange Brand Surfaces */
+  --brand-gradient: linear-gradient(135deg, #fde047 0%, #fbbf24 48%, #fb923c 100%);
+  --brand-solid: #fbbf24;
+  --brand-fg: #0b0b0d;
+  --brand-muted: rgba(11, 11, 13, 0.72);
+  --brand-track: rgba(11, 11, 13, 0.2);
+
+  /* Harmonized Colorful Icon Badges (Dark) */
+  --icon-brand-bg: rgba(251, 191, 36, 0.15);
+  --icon-brand-fg: #fcd34d;
+  --icon-brand-border: rgba(251, 191, 36, 0.28);
+  --icon-blue-bg: rgba(59, 130, 246, 0.16);
+  --icon-blue-fg: #60a5fa;
+  --icon-blue-border: rgba(59, 130, 246, 0.28);
+  --icon-orange-bg: rgba(249, 115, 22, 0.16);
+  --icon-orange-fg: #fb923c;
+  --icon-orange-border: rgba(249, 115, 22, 0.3);
+  --icon-green-bg: rgba(34, 197, 94, 0.15);
+  --icon-green-fg: #4ade80;
+  --icon-green-border: rgba(34, 197, 94, 0.28);
+  --icon-rose-bg: rgba(244, 63, 94, 0.16);
+  --icon-rose-fg: #fb7185;
+  --icon-rose-border: rgba(244, 63, 94, 0.3);
+  --icon-violet-bg: rgba(139, 92, 246, 0.16);
+  --icon-violet-fg: #c4b5fd;
+  --icon-violet-border: rgba(139, 92, 246, 0.28);
+  --icon-teal-bg: rgba(20, 184, 166, 0.16);
+  --icon-teal-fg: #5eead4;
+  --icon-teal-border: rgba(20, 184, 166, 0.28);
+
+  /* Harmonized Semantic Status Tokens (Dark) */
+  --tint-delivered-bg: rgba(34, 197, 94, 0.15);
+  --tint-delivered-border: rgba(34, 197, 94, 0.28);
+  --tint-delivered-title: #dcfce7;
+  --tint-delivered-sub: #4ade80;
+  --tint-delivered-dot: #22c55e;
+
+  --tint-transit-bg: rgba(59, 130, 246, 0.16);
+  --tint-transit-border: rgba(59, 130, 246, 0.3);
+  --tint-transit-title: #dbeafe;
+  --tint-transit-sub: #60a5fa;
+  --tint-transit-dot: #3b82f6;
+
+  --tint-ofd-bg: rgba(249, 115, 22, 0.16);
+  --tint-ofd-border: rgba(249, 115, 22, 0.32);
+  --tint-ofd-title: #ffedd5;
+  --tint-ofd-sub: #fb923c;
+  --tint-ofd-dot: #f97316;
+
+  --tint-exception-bg: rgba(244, 63, 94, 0.16);
+  --tint-exception-border: rgba(244, 63, 94, 0.32);
+  --tint-exception-title: #ffe4e6;
+  --tint-exception-sub: #fb7185;
+  --tint-exception-dot: #f43f5e;
+
+  --tint-pending-bg: rgba(148, 163, 184, 0.13);
+  --tint-pending-border: rgba(148, 163, 184, 0.24);
+  --tint-pending-title: #e2e8f0;
+  --tint-pending-sub: #94a3b8;
+  --tint-pending-dot: #94a3b8;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-mono;
+  }
+  body {
+    @apply bg-background text-foreground antialiased transition-colors duration-200;
+    font-feature-settings: "zero" 1, "ss01" 1;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Surfaces & Tactile Elevation */
+.dt-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: var(--card-shadow);
+}
+
+.dt-card-interactive {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: var(--card-shadow);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.dt-card-interactive:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--foreground) 24%, var(--border));
+  box-shadow: var(--card-shadow-hover);
+}
+
+.dt-card-interactive:active {
+  transform: translateY(0) scale(0.996);
+}
+
+.dt-brand-surface {
+  position: relative;
+  background: var(--brand-gradient);
+  color: var(--brand-fg);
+  box-shadow: 0 6px 22px rgba(249, 115, 22, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.dt-brand-grid {
+  background-image: radial-gradient(rgba(17, 17, 19, 0.085) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dt-segmented {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 3px;
+  gap: 2px;
+  box-shadow: var(--card-shadow);
+}
+
+.dt-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 9999px;
+  font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+/* Leaflet Minimal Mono Integration */
+[data-theme="light"] .dt-map-canvas .leaflet-tile-pane {
+  filter: saturate(65%) contrast(98%) brightness(101%);
+}
+
+[data-theme="dark"] .dt-map-canvas .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(55%);
+}
+
+.dt-leaflet-tooltip {
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  padding: 6px 9px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16) !important;
+}
+
+.dt-leaflet-tooltip::before {
+  border-top-color: var(--border) !important;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+
+.leaflet-control-zoom a {
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  border-bottom-color: var(--border) !important;
+  width: 28px !important;
+  height: 28px !important;
+  line-height: 26px !important;
+  font-family: var(--font-mono) !important;
+}
+
+.leaflet-control-attribution {
+  background: color-mix(in srgb, var(--card) 82%, transparent) !important;
+  color: var(--muted-foreground) !important;
+  font-size: 9px !important;
+  padding: 1px 6px !important;
+  border-radius: 6px 0 0 0;
+}
+
+.leaflet-control-attribution a {
+  color: var(--muted-foreground) !important;
+}
+
+/* Minimal, Purposeful Motion Primitives */
+@keyframes dt-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dt-pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+}
+
+@keyframes dt-seg-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes dt-van-suspension {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.4px);
+  }
+}
+
+@keyframes dt-van-speed-dash {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateX(0);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateX(-2.5px);
+  }
+}
+
+.dt-fade-up {
+  animation: dt-fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dt-map-pulse {
+  animation: dt-pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.dt-live-ring {
+  animation: dt-pulse-ring 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.dt-seg-active {
+  animation: dt-seg-breathe 2.2s ease-in-out infinite;
+}
+
+.dt-van-body {
+  animation: dt-van-suspension 2.2s ease-in-out infinite;
+}
+
+.dt-van-dash {
+  animation: dt-van-speed-dash 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-fade-up,
+  .dt-van-body,
+  .dt-van-dash,
+  .dt-map-pulse,
+  .dt-live-ring,
+  .dt-seg-active {
+    animation: none;
+  }
+  .dt-card-interactive,
+  .dt-card-interactive:hover,
+  .dt-card-interactive:active {
+    transition: none;
+    transform: none;
+  }
 }
