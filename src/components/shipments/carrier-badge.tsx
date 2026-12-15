@@ -1,4 +1,4 @@
-import { Building2, Globe, Package2, Send, Truck } from "lucide-react";
+import { Box, Globe2, Mail, Package, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CarrierCode } from "@/types/shipment";
 
@@ -20,25 +20,25 @@ const CARRIER_STYLES: Record<CarrierCode, CarrierStyle> = {
     bg: "var(--icon-blue-bg)",
     fg: "var(--icon-blue-fg)",
     border: "var(--icon-blue-border)",
-    icon: Send,
+    icon: Mail,
   },
   fedex: {
     bg: "var(--icon-violet-bg)",
     fg: "var(--icon-violet-fg)",
     border: "var(--icon-violet-border)",
-    icon: Package2,
+    icon: Package,
   },
   dhl: {
     bg: "var(--icon-orange-bg)",
     fg: "var(--icon-orange-fg)",
     border: "var(--icon-orange-border)",
-    icon: Globe,
+    icon: Globe2,
   },
   amazon: {
     bg: "var(--icon-brand-bg)",
     fg: "var(--icon-brand-fg)",
     border: "var(--icon-brand-border)",
-    icon: Package2,
+    icon: Box,
   },
   ontrac: {
     bg: "var(--icon-teal-bg)",
@@ -56,19 +56,19 @@ const CARRIER_STYLES: Record<CarrierCode, CarrierStyle> = {
     bg: "var(--icon-rose-bg)",
     fg: "var(--icon-rose-fg)",
     border: "var(--icon-rose-border)",
-    icon: Send,
+    icon: Mail,
   },
   royal_mail: {
     bg: "var(--icon-rose-bg)",
     fg: "var(--icon-rose-fg)",
     border: "var(--icon-rose-border)",
-    icon: Globe,
+    icon: Globe2,
   },
   other: {
     bg: "var(--muted)",
     fg: "var(--muted-foreground)",
     border: "var(--border)",
-    icon: Building2,
+    icon: Box,
   },
 };
 
@@ -85,7 +85,7 @@ export function CarrierBadge({ carrierCode, carrierName, className }: CarrierBad
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-[6px] border px-1.5 py-0.5 text-[0.65rem] font-semibold tracking-[0.02em]",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-[7px] border px-2 py-0.5 text-[0.74rem] font-semibold tracking-[0.01em]",
         className
       )}
       style={{
@@ -94,7 +94,7 @@ export function CarrierBadge({ carrierCode, carrierName, className }: CarrierBad
         borderColor: style.border,
       }}
     >
-      <Icon className="size-2.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+      <Icon className="size-3 shrink-0" strokeWidth={2.1} aria-hidden="true" />
       <span>{carrierName}</span>
     </span>
   );

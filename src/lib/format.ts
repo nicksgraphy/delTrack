@@ -86,6 +86,39 @@ export function formatRelativeTime(iso: string | null | undefined, now = new Dat
   return formatEtaFull(iso);
 }
 
+const GENERIC_COUNTRY_NAMES = new Set([
+  "united states",
+  "usa",
+  "us",
+  "united states of america",
+  "canada",
+  "united kingdom",
+  "uk",
+]);
+
+/**
+ * Returns the package's current city/hub location (preferring the latest
+ * city-level checkpoint scan over generic country-only label scans).
+ */
+export function getCurrentPackageLocation(shipment: Shipment): string {
+  for (const event of shipment.events) {
+    const loc = event.location?.trim();
+    if (loc && !GENERIC_COUNTRY_NAMES.has(loc.toLowerCase())) {
+      return loc;
+    }
+  }
+  if (shipment.events[0]?.location?.trim()) {
+    return shipment.events[0].location.trim();
+  }
+  if (shipment.originLocation?.trim()) {
+    return shipment.originLocation.trim();
+  }
+  if (shipment.destinationLocation?.trim()) {
+    return shipment.destinationLocation.trim();
+  }
+  return "Location pending";
+}
+
 export function getShipmentRouteText(shipment: Shipment): string {
   if (shipment.originLocation && shipment.destinationLocation) {
     return `${shipment.originLocation} → ${shipment.destinationLocation}`;

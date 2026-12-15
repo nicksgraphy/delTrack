@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { ArrowUpRight, CalendarClock, Flag, MapPin, Navigation } from "lucide-react";
 import { TrackingProgress } from "@/components/shipments/tracking-progress";
-import { formatEtaFull } from "@/lib/format";
+import { formatEtaFull, getCurrentPackageLocation } from "@/lib/format";
 import { SHIPMENT_STATUS_META, type Shipment } from "@/types/shipment";
 
 function MinimalDeliveryVanIcon() {
   return (
     <svg
-      width="78"
-      height="48"
+      width="82"
+      height="50"
       viewBox="0 0 84 52"
       fill="none"
       aria-hidden="true"
@@ -54,27 +54,27 @@ interface UpcomingDeliveryHeroProps {
 export function UpcomingDeliveryHero({ shipment }: UpcomingDeliveryHeroProps) {
   const statusMeta = SHIPMENT_STATUS_META[shipment.status];
   const hasTitle = Boolean(shipment.title && shipment.title.trim().length > 0);
+  const currentLoc = getCurrentPackageLocation(shipment);
 
   return (
     <Link
       href={`/shipments/${shipment.id}`}
       className="dt-brand-surface dt-fade-up group block overflow-hidden rounded-[18px] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
     >
-      {/* Subtle architectural dot texture */}
-      <div className="dt-brand-grid p-5">
+      <div className="dt-brand-grid p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0 flex-1 space-y-2">
-            {/* Clean Eyebrow Row */}
+          <div className="min-w-0 flex-1 space-y-2.5">
+            {/* Eyebrow Row */}
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className="inline-flex items-center gap-1 text-[0.67rem] font-semibold tracking-[0.06em] uppercase"
+                className="inline-flex items-center gap-1.5 text-[0.74rem] font-semibold tracking-[0.05em] uppercase"
                 style={{ color: "var(--brand-muted)" }}
               >
-                <Navigation className="size-3" strokeWidth={2.2} aria-hidden="true" />
+                <Navigation className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
                 Upcoming delivery
               </span>
               <span
-                className="rounded-[6px] px-2 py-0.5 text-[0.65rem] font-bold tracking-[0.03em] uppercase"
+                className="rounded-[7px] px-2.5 py-0.5 text-[0.72rem] font-bold tracking-[0.03em] uppercase"
                 style={{
                   backgroundColor: "var(--brand-fg)",
                   color: "#fde047",
@@ -83,9 +83,9 @@ export function UpcomingDeliveryHero({ shipment }: UpcomingDeliveryHeroProps) {
                 {shipment.carrierName}
               </span>
               <span
-                className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[0.65rem] font-semibold"
+                className="inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-0.5 text-[0.72rem] font-semibold"
                 style={{
-                  backgroundColor: "rgba(17,17,19,0.1)",
+                  backgroundColor: "rgba(17,17,19,0.11)",
                   color: "var(--brand-fg)",
                 }}
               >
@@ -94,31 +94,28 @@ export function UpcomingDeliveryHero({ shipment }: UpcomingDeliveryHeroProps) {
               </span>
             </div>
 
-            {/* Primary Package Headline */}
+            {/* Package Headline */}
             <div className="flex items-center gap-2">
-              <h1 className="text-[1.25rem] leading-tight font-bold tracking-[-0.03em] sm:text-[1.45rem]">
+              <h1 className="truncate text-[1.45rem] leading-tight font-bold tracking-[-0.03em] sm:text-[1.65rem]">
                 {hasTitle ? shipment.title : `#${shipment.trackingNumber}`}
               </h1>
               <ArrowUpRight
-                className="size-4 shrink-0 opacity-50 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+                className="size-5 shrink-0 opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
                 aria-hidden="true"
               />
             </div>
 
-            {/* Full Tracking Number + Concise Status */}
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[0.75rem]">
+            {/* Tracking Number & Status Detail */}
+            <div className="space-y-0.5 text-[0.84rem]">
               {hasTitle && (
-                <span className="font-semibold tracking-[-0.01em] opacity-85">
+                <p className="font-semibold tracking-[-0.01em] opacity-85">
                   #{shipment.trackingNumber}
-                </span>
+                </p>
               )}
               {shipment.statusDetail && (
-                <span
-                  className="leading-snug font-medium"
-                  style={{ color: "var(--brand-muted)" }}
-                >
-                  {hasTitle ? `· ${shipment.statusDetail}` : shipment.statusDetail}
-                </span>
+                <p className="font-medium" style={{ color: "var(--brand-muted)" }}>
+                  {shipment.statusDetail}
+                </p>
               )}
             </div>
           </div>
@@ -129,47 +126,45 @@ export function UpcomingDeliveryHero({ shipment }: UpcomingDeliveryHeroProps) {
         <TrackingProgress status={shipment.status} variant="hero" className="mt-5" />
       </div>
 
-      {/* Segmented 3-Column Route Footer */}
+      {/* Segmented 3-Column Footer */}
       <div
-        className="grid grid-cols-3 divide-x text-[0.75rem]"
+        className="grid grid-cols-3 divide-x text-[0.82rem]"
         style={{
           borderTop: "1px solid rgba(17,17,19,0.12)",
           backgroundColor: "rgba(17,17,19,0.055)",
         }}
       >
-        <div className="px-4 py-2.5" style={{ borderColor: "rgba(17,17,19,0.12)" }}>
+        <div className="px-4 py-3" style={{ borderColor: "rgba(17,17,19,0.12)" }}>
           <span
-            className="inline-flex items-center gap-1 text-[0.63rem] font-semibold uppercase"
+            className="inline-flex items-center gap-1 text-[0.68rem] font-semibold uppercase"
             style={{ color: "var(--brand-muted)" }}
           >
-            <MapPin className="size-2.5" aria-hidden="true" />
-            From
+            <MapPin className="size-3" aria-hidden="true" />
+            Current
+          </span>
+          <span className="mt-0.5 block truncate font-bold">{currentLoc}</span>
+        </div>
+        <div className="px-4 py-3" style={{ borderColor: "rgba(17,17,19,0.12)" }}>
+          <span
+            className="inline-flex items-center gap-1 text-[0.68rem] font-semibold uppercase"
+            style={{ color: "var(--brand-muted)" }}
+          >
+            <Flag className="size-3" aria-hidden="true" />
+            Destination
           </span>
           <span className="mt-0.5 block truncate font-semibold">
-            {shipment.originLocation || "Origin TBD"}
+            {shipment.destinationLocation || "Pending"}
           </span>
         </div>
-        <div className="px-4 py-2.5" style={{ borderColor: "rgba(17,17,19,0.12)" }}>
+        <div className="px-4 py-3 text-right" style={{ borderColor: "rgba(17,17,19,0.12)" }}>
           <span
-            className="inline-flex items-center gap-1 text-[0.63rem] font-semibold uppercase"
+            className="inline-flex items-center justify-end gap-1 text-[0.68rem] font-semibold uppercase"
             style={{ color: "var(--brand-muted)" }}
           >
-            <Flag className="size-2.5" aria-hidden="true" />
-            To
-          </span>
-          <span className="mt-0.5 block truncate font-semibold">
-            {shipment.destinationLocation || "Destination TBD"}
-          </span>
-        </div>
-        <div className="px-4 py-2.5 text-right" style={{ borderColor: "rgba(17,17,19,0.12)" }}>
-          <span
-            className="inline-flex items-center justify-end gap-1 text-[0.63rem] font-semibold uppercase"
-            style={{ color: "var(--brand-muted)" }}
-          >
-            <CalendarClock className="size-2.5" aria-hidden="true" />
+            <CalendarClock className="size-3" aria-hidden="true" />
             ETA
           </span>
-          <span className="dt-tabular mt-0.5 block truncate font-semibold">
+          <span className="dt-tabular mt-0.5 block truncate font-bold">
             {formatEtaFull(shipment.estimatedDeliveryAt)}
           </span>
         </div>

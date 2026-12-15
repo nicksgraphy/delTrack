@@ -47,7 +47,7 @@
   --secondary: #eeede9;
   --secondary-foreground: #222329;
   --muted: #efeeea;
-  --muted-foreground: #6e707a;
+  --muted-foreground: #50535e;
   --accent: #fff3d6;
   --accent-foreground: #9a3412;
   --destructive: #e11d48;
@@ -137,7 +137,7 @@
   --secondary: #1e1e24;
   --secondary-foreground: #dcdce2;
   --muted: #1c1c22;
-  --muted-foreground: #90929f;
+  --muted-foreground: #a8abb8;
   --accent: rgba(251, 191, 36, 0.16);
   --accent-foreground: #fde047;
   --destructive: #fb7185;
@@ -220,7 +220,7 @@
     @apply font-mono;
   }
   body {
-    @apply bg-background text-foreground antialiased transition-colors duration-200;
+    @apply bg-background text-foreground text-[15px] leading-relaxed antialiased transition-colors duration-200;
     font-feature-settings: "zero" 1, "ss01" 1;
   }
 }
@@ -285,12 +285,12 @@
 .dt-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   border-radius: 9999px;
-  font-size: 0.69rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  line-height: 1.2;
-  padding: 4px 10px;
+  line-height: 1.25;
+  padding: 5px 11px;
   white-space: nowrap;
 }
 

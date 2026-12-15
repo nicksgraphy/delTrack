@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Layers, Route, ShieldAlert } from "lucide-react";
+import { Boxes, CircleCheckBig, Navigation, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ShipmentStatus, ShipmentSummaryCounts } from "@/types/shipment";
 
@@ -26,7 +26,7 @@ export function ShipmentStats({
     label: string;
     count: number;
     sub: string;
-    icon: typeof Layers;
+    icon: typeof Boxes;
     iconBg: string;
     iconFg: string;
     iconBorder: string;
@@ -36,7 +36,7 @@ export function ShipmentStats({
       label: "Active",
       count: counts.active,
       sub: `${carrierCount} ${carrierCount === 1 ? "carrier" : "carriers"}`,
-      icon: Layers,
+      icon: Boxes,
       iconBg: "var(--icon-brand-bg)",
       iconFg: "var(--icon-brand-fg)",
       iconBorder: "var(--icon-brand-border)",
@@ -49,7 +49,7 @@ export function ShipmentStats({
         counts.outForDelivery > 0
           ? `${counts.outForDelivery} out`
           : `${counts.infoReceived} label`,
-      icon: Route,
+      icon: Navigation,
       iconBg: "var(--icon-blue-bg)",
       iconFg: "var(--icon-blue-fg)",
       iconBorder: "var(--icon-blue-border)",
@@ -59,7 +59,7 @@ export function ShipmentStats({
       label: "Delivered",
       count: counts.delivered,
       sub: counts.delivered > 0 ? "arrived" : "none",
-      icon: BadgeCheck,
+      icon: CircleCheckBig,
       iconBg: "var(--icon-green-bg)",
       iconFg: "var(--icon-green-fg)",
       iconBorder: "var(--icon-green-border)",
@@ -69,7 +69,7 @@ export function ShipmentStats({
       label: "Alerts",
       count: counts.exception,
       sub: counts.exception > 0 ? "attention" : "clear",
-      icon: ShieldAlert,
+      icon: TriangleAlert,
       iconBg: "var(--icon-rose-bg)",
       iconFg: "var(--icon-rose-fg)",
       iconBorder: "var(--icon-rose-border)",
@@ -93,7 +93,7 @@ export function ShipmentStats({
             type="button"
             onClick={() => onSelectStatus(selectedStatus === cell.key ? "all" : cell.key)}
             className={cn(
-              "group relative flex cursor-pointer items-center justify-between gap-2.5 border-border px-3.5 py-2.5 text-left transition-colors duration-150 hover:bg-muted/50",
+              "group relative flex cursor-pointer items-center justify-between gap-2.5 border-border px-3.5 py-3 text-left transition-colors duration-150 hover:bg-muted/50",
               index < 2 && "border-b sm:border-b-0",
               index % 2 === 0 && "border-r",
               index === 1 && "sm:border-r",
@@ -101,10 +101,9 @@ export function ShipmentStats({
               isSelected && "bg-muted/65"
             )}
           >
-            {/* Subtle Colored Top Accent Bar on Active Filter */}
             <span
               className={cn(
-                "pointer-events-none absolute inset-x-0 top-0 h-[2px] transition-opacity duration-200",
+                "pointer-events-none absolute inset-x-0 top-0 h-[2.5px] transition-opacity duration-200",
                 isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-45"
               )}
               style={{ backgroundColor: cell.iconFg }}
@@ -113,27 +112,27 @@ export function ShipmentStats({
 
             <div className="flex min-w-0 items-center gap-2.5">
               <span
-                className="flex size-7 shrink-0 items-center justify-center rounded-[8px] border transition-transform duration-200 group-hover:scale-105"
+                className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border transition-transform duration-200 group-hover:scale-105"
                 style={{
                   backgroundColor: cell.iconBg,
                   color: cell.iconFg,
                   borderColor: cell.iconBorder,
                 }}
               >
-                <Icon className="size-3.5" strokeWidth={2.1} aria-hidden="true" />
+                <Icon className="size-4" strokeWidth={2} aria-hidden="true" />
               </span>
 
               <div className="min-w-0">
-                <span className="block truncate text-[0.65rem] font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+                <span className="block truncate text-[0.74rem] font-semibold tracking-[0.03em] text-foreground uppercase">
                   {cell.label}
                 </span>
-                <span className="block truncate text-[0.64rem] text-muted-foreground/80">
+                <span className="block truncate text-[0.72rem] text-muted-foreground">
                   {cell.sub}
                 </span>
               </div>
             </div>
 
-            <span className="dt-tabular shrink-0 text-[1.2rem] leading-none font-bold tracking-[-0.03em] text-foreground transition-transform duration-150 group-hover:scale-105">
+            <span className="dt-tabular shrink-0 text-[1.35rem] leading-none font-bold tracking-[-0.03em] text-foreground transition-transform duration-150 group-hover:scale-105">
               {cell.count}
             </span>
           </button>

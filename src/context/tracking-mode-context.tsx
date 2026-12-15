@@ -40,9 +40,11 @@ interface TrackingModeContextValue {
   hydrated: boolean;
   shipments: Shipment[];
   loading: boolean;
+  syncingAll: boolean;
   error: string | null;
   liveStatus: LiveBackendStatus | null;
   reloadShipments: () => Promise<void>;
+  syncAllShipments: () => Promise<void>;
   getShipmentById: (id: string) => Shipment | undefined;
   addShipment: (input: CreateShipmentInput) => Promise<AddShipmentResult>;
   updateShipment: (id: string, input: UpdateShipmentInput) => Promise<Shipment | null>;
@@ -58,7 +60,7 @@ async function parseApiJson<T>(response: Response): Promise<T> {
     const message =
       (data && typeof data === "object" && "error" in data && typeof data.error === "string"
         ? data.error
-        : null) ?? `Request failed (HTTP ${response.status})`;
+        : null) ?? `Unable to complete request (HTTP ${response.status}).`;
     throw new Error(message);
   }
   return data as T;
@@ -68,8 +70,34 @@ export function TrackingModeProvider({ children }: Readonly<{ children: React.Re
   const [hydrated, setHydrated] = useState(false);
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [syncingAll, setSyncingAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [liveStatus, setLiveStatus] = useState<LiveBackendStatus | null>(null);
+
+  const syncAllShipments = useCallback(async () => {
+    setSyncingAll(true);
+    try {
+      const response = await fetch("/api/shipments/sync-all", {
+        method: "POST",
+        cache: "no-store",
+      });
+      if (!response.ok) return;
+      const payload = (await response.json()) as {
+        shipments?: Shipment[];
+        meta?: LiveBackendStatus;
+      };
+      if (Array.isArray(payload.shipments)) {
+        setShipments(payload.shipments);
+      }
+      if (payload.meta) {
+        setLiveStatus(payload.meta);
+      }
+    } catch {
+      // Background carrier refresh errors should not wipe already-loaded shipments
+    } finally {
+      setSyncingAll(false);
+    }
+  }, []);
 
   const loadShipments = useCallback(async () => {
     setLoading(true);
@@ -86,32 +114,33 @@ export function TrackingModeProvider({ children }: Readonly<{ children: React.Re
       if (payload.meta) {
         setLiveStatus(payload.meta);
       }
+      setLoading(false);
+
+      // Immediately refresh active shipments from carriers so pull-to-refresh always fetches live data
+      if (payload.meta?.providerConfigured && (payload.shipments?.length ?? 0) > 0) {
+        await syncAllShipments();
+      }
     } catch (err) {
       setShipments([]);
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to load shipments. Verify your Supabase configuration."
+          : "Unable to load your shipments right now. Please try again."
       );
-    } finally {
       setLoading(false);
     }
-  }, []);
+  }, [syncAllShipments]);
 
   useEffect(() => {
     let cancelled = false;
 
     const init = async () => {
-      fetch("/api/status", { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((json: { meta?: LiveBackendStatus } | null) => {
-          if (!cancelled && json?.meta) {
-            setLiveStatus(json.meta);
-          }
-        })
-        .catch(() => {
-          // Non-fatal metadata check
-        });
+      // Skip initial data fetch while on the /unlock screen
+      if (typeof window !== "undefined" && window.location.pathname === "/unlock") {
+        setHydrated(true);
+        setLoading(false);
+        return;
+      }
 
       if (cancelled) return;
       setHydrated(true);
@@ -129,18 +158,46 @@ export function TrackingModeProvider({ children }: Readonly<{ children: React.Re
         if (payload.meta) {
           setLiveStatus(payload.meta);
         }
+        setLoading(false);
+
+        // Automatically sync all active shipments from carrier every time the app opens
+        const hasActiveToSync = (payload.shipments ?? []).some(
+          (s) => !s.isArchived && s.status !== "delivered" && s.status !== "expired"
+        );
+        if (payload.meta?.providerConfigured && hasActiveToSync) {
+          setSyncingAll(true);
+          try {
+            const syncRes = await fetch("/api/shipments/sync-all", {
+              method: "POST",
+              cache: "no-store",
+            });
+            if (!cancelled && syncRes.ok) {
+              const syncPayload = (await syncRes.json()) as {
+                shipments?: Shipment[];
+                meta?: LiveBackendStatus;
+              };
+              if (!cancelled && Array.isArray(syncPayload.shipments)) {
+                setShipments(syncPayload.shipments);
+              }
+              if (!cancelled && syncPayload.meta) {
+                setLiveStatus(syncPayload.meta);
+              }
+            }
+          } catch {
+            // Keep initial loaded shipments cleanly if background carrier sync times out
+          } finally {
+            if (!cancelled) setSyncingAll(false);
+          }
+        }
       } catch (err) {
         if (cancelled) return;
         setShipments([]);
         setError(
           err instanceof Error
             ? err.message
-            : "Unable to load shipments. Verify your Supabase configuration."
+            : "Unable to load your shipments right now. Please try again."
         );
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        setLoading(false);
       }
     };
 
@@ -231,9 +288,11 @@ export function TrackingModeProvider({ children }: Readonly<{ children: React.Re
         hydrated,
         shipments,
         loading,
+        syncingAll,
         error,
         liveStatus,
         reloadShipments: loadShipments,
+        syncAllShipments,
         getShipmentById,
         addShipment,
         updateShipment,

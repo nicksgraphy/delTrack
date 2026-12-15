@@ -286,6 +286,14 @@ export async function updateLiveShipment(
   if (patch.title !== undefined) {
     updateFields.title = patch.title;
   }
+  if (patch.carrierCode !== undefined) {
+    const carrier = getCarrierByCode(patch.carrierCode);
+    updateFields.carrier_code = carrier.code;
+    updateFields.carrier_name = carrier.name;
+  }
+  if (patch.destinationLocation !== undefined) {
+    updateFields.destination_location = patch.destinationLocation;
+  }
   if (patch.isArchived !== undefined) {
     updateFields.is_archived = patch.isArchived;
   }
@@ -300,6 +308,9 @@ export async function updateLiveShipment(
   if (error) {
     if (error.code === "22P02") {
       return null;
+    }
+    if (error.code === "23505") {
+      throw new DuplicateShipmentError("this tracking number", "that carrier");
     }
     throw new Error(`Failed to update shipment: ${error.message}`);
   }

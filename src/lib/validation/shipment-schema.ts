@@ -53,11 +53,26 @@ export const updateShipmentSchema = z
       .nullable()
       .transform((val) => (val === "" ? null : val))
       .optional(),
+    carrierCode: carrierCodeSchema.optional(),
+    destinationLocation: z
+      .string()
+      .trim()
+      .max(100, "Destination must be 100 characters or fewer.")
+      .nullable()
+      .transform((val) => (val === "" ? null : val))
+      .optional(),
     isArchived: z.boolean().optional(),
   })
-  .refine((data) => data.title !== undefined || data.isArchived !== undefined, {
-    message: "Provide at least one field to update.",
-  });
+  .refine(
+    (data) =>
+      data.title !== undefined ||
+      data.carrierCode !== undefined ||
+      data.destinationLocation !== undefined ||
+      data.isArchived !== undefined,
+    {
+      message: "Provide at least one field to update.",
+    }
+  );
 
 export type UpdateShipmentInput = z.input<typeof updateShipmentSchema>;
 export type ParsedUpdateShipmentInput = z.output<typeof updateShipmentSchema>;

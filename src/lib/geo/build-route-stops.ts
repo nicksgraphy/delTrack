@@ -81,7 +81,10 @@ export function buildRouteStopsForShipment(shipment: Shipment): RouteMapStop[] {
   }
 
   // Ensure origin location is represented if no early event had coordinates
-  const originCoords = resolveLocationCoords(shipment.originLocation);
+  const originCoords =
+    hasSpecificCityScans && isGenericCountryOnly(shipment.originLocation)
+      ? null
+      : resolveLocationCoords(shipment.originLocation);
   if (originCoords && (stops.length === 0 || !coordsMatch(stops[0], originCoords))) {
     stops.unshift({
       id: `${shipment.id}-origin`,
@@ -105,7 +108,10 @@ export function buildRouteStopsForShipment(shipment: Shipment): RouteMapStop[] {
   }
 
   // Append destination stop if not already at the destination coordinates
-  const destCoords = resolveLocationCoords(shipment.destinationLocation);
+  const destCoords =
+    hasSpecificCityScans && isGenericCountryOnly(shipment.destinationLocation)
+      ? null
+      : resolveLocationCoords(shipment.destinationLocation);
   if (destCoords) {
     const lastStop = stops[stops.length - 1];
     if (!lastStop) {
