@@ -31,9 +31,12 @@ import { TrackingTimeline } from "@/components/shipments/tracking-timeline";
 import { useTrackingMode } from "@/context/tracking-mode-context";
 import { getCarrierTrackingUrl } from "@/lib/carriers/catalog";
 import {
+  formatCarrierMessage,
   formatEtaFull,
   formatRelativeTime,
   getCurrentPackageLocation,
+  getDestinationPackageLocation,
+  getOriginPackageLocation,
 } from "@/lib/format";
 import { buildRouteStopsForShipment } from "@/lib/geo/build-route-stops";
 import type { Shipment } from "@/types/shipment";
@@ -129,9 +132,10 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
 
   const carrierUrl = getCarrierTrackingUrl(shipment.carrierCode, shipment.trackingNumber);
   const currentLocation = getCurrentPackageLocation(shipment);
+  const originDisplay = getOriginPackageLocation(shipment);
+  const destinationDisplay = getDestinationPackageLocation(shipment);
+  const statusDetailText = formatCarrierMessage(shipment.statusDetail);
   const displayTitle = shipment.title?.trim() || `#${shipment.trackingNumber}`;
-  const originDisplay =
-    routeStops[0]?.location ?? shipment.originLocation ?? null;
 
   const handleCopyTracking = async () => {
     try {
@@ -204,7 +208,7 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
               carrierName={shipment.carrierName}
             />
             {shipment.isArchived && (
-              <span className="rounded-[7px] bg-muted px-2.5 py-0.5 text-[0.74rem] font-semibold text-muted-foreground uppercase">
+              <span className="rounded-[7px] bg-muted px-2.5 py-0.5 text-[0.76rem] font-semibold text-muted-foreground">
                 Archived
               </span>
             )}
@@ -233,9 +237,9 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
             </button>
           </div>
 
-          {shipment.statusDetail && (
+          {statusDetailText && (
             <p className="mt-1 text-[0.86rem] leading-snug text-muted-foreground">
-              {shipment.statusDetail}
+              {statusDetailText}
             </p>
           )}
         </div>
@@ -318,7 +322,7 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
             <CircleCheckBig className="size-[18px]" aria-hidden="true" />
             <span>Delivered</span>
           </span>
-          <span className="dt-tabular font-bold uppercase">
+          <span className="dt-tabular font-bold">
             {formatEtaFull(shipment.deliveredAt ?? shipment.lastCheckpointAt)}
           </span>
         </div>
@@ -328,7 +332,7 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
             <CalendarClock className="size-[18px]" aria-hidden="true" />
             <span>Estimated delivery</span>
           </span>
-          <span className="dt-tabular font-bold uppercase">
+          <span className="dt-tabular font-bold">
             {formatEtaFull(shipment.estimatedDeliveryAt)}
           </span>
         </div>
@@ -340,7 +344,7 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
         status={shipment.status}
         originLabel={originDisplay}
         currentLabel={currentLocation}
-        destinationLabel={shipment.destinationLocation}
+        destinationLabel={destinationDisplay}
       />
 
       {/* Segmented Milestone Progress Card */}
@@ -365,11 +369,11 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
           <span className="text-muted-foreground">Current Location</span>
           <span className="truncate font-semibold text-foreground">{currentLocation}</span>
         </div>
-        {shipment.destinationLocation && (
+        {destinationDisplay && (
           <div className="flex items-center justify-between gap-4 px-4 py-3.5">
             <span className="text-muted-foreground">Destination</span>
             <span className="truncate font-semibold text-foreground">
-              {shipment.destinationLocation}
+              {destinationDisplay}
             </span>
           </div>
         )}
@@ -410,9 +414,9 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
 
         <Link
           href={shipment.isArchived ? "/history" : "/"}
-          className="flex h-12 flex-1 items-center justify-center rounded-[13px] bg-primary text-[0.86rem] font-semibold text-primary-foreground transition-opacity hover:opacity-88"
+          className="flex h-12 flex-1 items-center justify-center rounded-[13px] bg-primary text-[0.88rem] font-semibold text-primary-foreground transition-opacity hover:opacity-88"
         >
-          {shipment.isArchived ? "BACK TO HISTORY" : "BACK TO SHIPMENTS"}
+          {shipment.isArchived ? "Back to History" : "Back to Shipments"}
         </Link>
       </div>
 

@@ -129,7 +129,7 @@ export function HistoryView() {
             <Clock4 className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="text-[1.28rem] font-bold tracking-[-0.03em] text-foreground uppercase">
+            <h1 className="text-[1.28rem] font-bold tracking-[-0.03em] text-foreground">
               Shipment History
             </h1>
             <p className="text-[0.84rem] text-muted-foreground">

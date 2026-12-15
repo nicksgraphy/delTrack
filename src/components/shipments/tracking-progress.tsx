@@ -61,7 +61,7 @@ export function TrackingProgress({
                 }}
               />
               <span
-                className="mt-1.5 block text-[0.74rem] font-semibold uppercase"
+                className="mt-1.5 block text-[0.76rem] font-semibold"
                 style={{
                   color: index < activeStep ? "var(--brand-fg)" : "var(--brand-muted)",
                 }}
@@ -77,8 +77,8 @@ export function TrackingProgress({
 
   return (
     <div className={cn("space-y-3", className)}>
-      <div className="flex items-center justify-between text-[0.82rem]">
-        <span className="font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+      <div className="flex items-center justify-between text-[0.84rem]">
+        <span className="font-semibold text-muted-foreground">
           Delivery Progress
         </span>
         <span className="dt-tabular font-semibold text-foreground">
@@ -99,7 +99,7 @@ export function TrackingProgress({
                   backgroundColor: index < activeStep ? meta.dotVar : "var(--muted)",
                 }}
               />
-              <span className="mt-2 block truncate text-[0.74rem] font-medium text-muted-foreground uppercase">
+              <span className="mt-2 block truncate text-[0.76rem] font-medium text-muted-foreground">
                 {stage}
               </span>
             </div>

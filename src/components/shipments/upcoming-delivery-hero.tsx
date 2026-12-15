@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { ArrowUpRight, CalendarClock, Flag, MapPin, Navigation } from "lucide-react";
 import { TrackingProgress } from "@/components/shipments/tracking-progress";
-import { formatEtaFull, getCurrentPackageLocation } from "@/lib/format";
+import {
+  formatCarrierMessage,
+  formatEtaFull,
+  getCurrentPackageLocation,
+  getDestinationPackageLocation,
+} from "@/lib/format";
 import { SHIPMENT_STATUS_META, type Shipment } from "@/types/shipment";
 
 function MinimalDeliveryVanIcon() {
@@ -55,6 +60,8 @@ export function UpcomingDeliveryHero({ shipment }: UpcomingDeliveryHeroProps) {
   const statusMeta = SHIPMENT_STATUS_META[shipment.status];
   const hasTitle = Boolean(shipment.title && shipment.title.trim().length > 0);
   const currentLoc = getCurrentPackageLocation(shipment);
+  const destinationLoc = getDestinationPackageLocation(shipment);
+  const statusDetail = formatCarrierMessage(shipment.statusDetail);
 
   return (
     <Link
@@ -67,14 +74,14 @@ export function UpcomingDeliveryHero({ shipment }: UpcomingDeliveryHeroProps) {
             {/* Eyebrow Row */}
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className="inline-flex items-center gap-1.5 text-[0.74rem] font-semibold tracking-[0.05em] uppercase"
+                className="inline-flex items-center gap-1.5 text-[0.78rem] font-semibold"
                 style={{ color: "var(--brand-muted)" }}
               >
                 <Navigation className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
                 Upcoming delivery
               </span>
               <span
-                className="rounded-[7px] px-2.5 py-0.5 text-[0.72rem] font-bold tracking-[0.03em] uppercase"
+                className="rounded-[7px] px-2.5 py-0.5 text-[0.74rem] font-bold"
                 style={{
                   backgroundColor: "var(--brand-fg)",
                   color: "#fde047",
@@ -112,9 +119,9 @@ export function UpcomingDeliveryHero({ shipment }: UpcomingDeliveryHeroProps) {
                   #{shipment.trackingNumber}
                 </p>
               )}
-              {shipment.statusDetail && (
+              {statusDetail && (
                 <p className="font-medium" style={{ color: "var(--brand-muted)" }}>
-                  {shipment.statusDetail}
+                  {statusDetail}
                 </p>
               )}
             </div>
@@ -136,35 +143,35 @@ export function UpcomingDeliveryHero({ shipment }: UpcomingDeliveryHeroProps) {
       >
         <div className="px-4 py-3" style={{ borderColor: "rgba(17,17,19,0.12)" }}>
           <span
-            className="inline-flex items-center gap-1 text-[0.68rem] font-semibold uppercase"
+            className="flex h-4 items-center gap-1.5 text-[0.74rem] leading-none font-semibold"
             style={{ color: "var(--brand-muted)" }}
           >
-            <MapPin className="size-3" aria-hidden="true" />
-            Current
+            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>Current</span>
           </span>
-          <span className="mt-0.5 block truncate font-bold">{currentLoc}</span>
+          <span className="mt-1.5 block truncate font-bold">{currentLoc}</span>
         </div>
         <div className="px-4 py-3" style={{ borderColor: "rgba(17,17,19,0.12)" }}>
           <span
-            className="inline-flex items-center gap-1 text-[0.68rem] font-semibold uppercase"
+            className="flex h-4 items-center gap-1.5 text-[0.74rem] leading-none font-semibold"
             style={{ color: "var(--brand-muted)" }}
           >
-            <Flag className="size-3" aria-hidden="true" />
-            Destination
+            <Flag className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>Destination</span>
           </span>
-          <span className="mt-0.5 block truncate font-semibold">
-            {shipment.destinationLocation || "Pending"}
+          <span className="mt-1.5 block truncate font-semibold">
+            {destinationLoc || "Pending"}
           </span>
         </div>
         <div className="px-4 py-3 text-right" style={{ borderColor: "rgba(17,17,19,0.12)" }}>
           <span
-            className="inline-flex items-center justify-end gap-1 text-[0.68rem] font-semibold uppercase"
+            className="flex h-4 items-center justify-end gap-1.5 text-[0.74rem] leading-none font-semibold"
             style={{ color: "var(--brand-muted)" }}
           >
-            <CalendarClock className="size-3" aria-hidden="true" />
-            ETA
+            <CalendarClock className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>Arrival</span>
           </span>
-          <span className="dt-tabular mt-0.5 block truncate font-bold">
+          <span className="dt-tabular mt-1.5 block truncate font-bold">
             {formatEtaFull(shipment.estimatedDeliveryAt)}
           </span>
         </div>

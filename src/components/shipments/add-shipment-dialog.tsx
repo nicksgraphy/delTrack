@@ -186,7 +186,7 @@ function AddShipmentForm({
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* Tracking Number Input + Live Carrier Detection */}
       <div className="space-y-2">
-        <Label htmlFor="tracking-number" className="text-[0.8rem] font-semibold uppercase">
+        <Label htmlFor="tracking-number" className="text-[0.84rem] font-semibold">
           Tracking Number <span className="text-destructive">*</span>
         </Label>
 
@@ -265,7 +265,7 @@ function AddShipmentForm({
       {/* Carrier Select */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="carrier-select" className="text-[0.8rem] font-semibold uppercase">
+          <Label htmlFor="carrier-select" className="text-[0.84rem] font-semibold">
             Carrier
           </Label>
           <span className="text-[0.74rem] text-muted-foreground">
@@ -304,7 +304,7 @@ function AddShipmentForm({
       {/* Optional Friendly Label */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="shipment-title" className="text-[0.8rem] font-semibold uppercase">
+          <Label htmlFor="shipment-title" className="text-[0.84rem] font-semibold">
             Package Name <span className="font-normal text-muted-foreground">(optional)</span>
           </Label>
           <span className="dt-tabular text-[0.72rem] text-muted-foreground">

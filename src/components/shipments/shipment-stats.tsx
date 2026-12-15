@@ -123,10 +123,10 @@ export function ShipmentStats({
               </span>
 
               <div className="min-w-0">
-                <span className="block truncate text-[0.74rem] font-semibold tracking-[0.03em] text-foreground uppercase">
+                <span className="block truncate text-[0.8rem] font-semibold text-foreground">
                   {cell.label}
                 </span>
-                <span className="block truncate text-[0.72rem] text-muted-foreground">
+                <span className="block truncate text-[0.74rem] text-muted-foreground">
                   {cell.sub}
                 </span>
               </div>

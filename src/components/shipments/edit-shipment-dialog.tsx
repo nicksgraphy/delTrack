@@ -99,7 +99,7 @@ function EditShipmentForm({ shipment, onClose, onSaved }: EditShipmentFormProps)
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* Tracking Number (Read-only reference) */}
       <div className="rounded-[11px] border border-border bg-muted/40 px-3.5 py-2.5">
-        <span className="block text-[0.72rem] font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+        <span className="block text-[0.76rem] font-medium text-muted-foreground">
           Tracking Number
         </span>
         <span className="mt-0.5 block truncate text-[0.88rem] font-semibold text-foreground">
@@ -110,7 +110,7 @@ function EditShipmentForm({ shipment, onClose, onSaved }: EditShipmentFormProps)
       {/* Package Name */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="edit-title" className="text-[0.8rem] font-semibold uppercase">
+          <Label htmlFor="edit-title" className="text-[0.84rem] font-semibold">
             Package Name
           </Label>
           <span className="dt-tabular text-[0.74rem] text-muted-foreground">
@@ -133,7 +133,7 @@ function EditShipmentForm({ shipment, onClose, onSaved }: EditShipmentFormProps)
 
       {/* Carrier */}
       <div className="space-y-2">
-        <Label htmlFor="edit-carrier" className="text-[0.8rem] font-semibold uppercase">
+        <Label htmlFor="edit-carrier" className="text-[0.84rem] font-semibold">
           Carrier
         </Label>
         <Select
@@ -160,7 +160,7 @@ function EditShipmentForm({ shipment, onClose, onSaved }: EditShipmentFormProps)
 
       {/* Destination */}
       <div className="space-y-2">
-        <Label htmlFor="edit-destination" className="text-[0.8rem] font-semibold uppercase">
+        <Label htmlFor="edit-destination" className="text-[0.84rem] font-semibold">
           Destination <span className="font-normal text-muted-foreground">(optional)</span>
         </Label>
         <Input

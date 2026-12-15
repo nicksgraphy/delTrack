@@ -74,7 +74,7 @@ function HeaderInner() {
         <span className="dt-brand-surface flex size-10 items-center justify-center rounded-[12px] border border-black/10 transition-transform duration-200 group-hover:scale-105">
           <PackageCheck className="size-5" strokeWidth={2.1} aria-hidden="true" />
         </span>
-        <span className="text-[1.12rem] font-bold tracking-[-0.03em]">DELTRACK</span>
+        <span className="text-[1.12rem] font-bold tracking-[-0.03em]">DelTrack</span>
       </Link>
 
       {/* Centered Segmented Icon-Only Nav */}
@@ -117,7 +117,7 @@ function HeaderInner() {
 
           <DropdownMenuContent align="end" sideOffset={6} className="w-52 font-mono">
             <DropdownMenuGroup>
-              <DropdownMenuLabel className="text-xs font-semibold tracking-[0.04em] uppercase">
+              <DropdownMenuLabel className="text-xs font-semibold">
                 Appearance
               </DropdownMenuLabel>
               {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (

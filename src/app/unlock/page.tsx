@@ -59,8 +59,8 @@ function UnlockForm() {
               <PackageCheck className="size-5" strokeWidth={2.2} aria-hidden="true" />
             </span>
             <div className="leading-tight">
-              <span className="block text-[0.95rem] font-bold tracking-[-0.03em]">DELTRACK</span>
-              <span className="block text-[0.64rem] font-semibold tracking-[0.06em] uppercase opacity-75">
+              <span className="block text-[1rem] font-bold tracking-[-0.03em]">DelTrack</span>
+              <span className="block text-[0.72rem] font-medium opacity-75">
                 Personal Access
               </span>
             </div>
@@ -131,7 +131,7 @@ function UnlockForm() {
                 <span>Unlocking...</span>
               </>
             ) : (
-              <span>UNLOCK</span>
+              <span>Unlock</span>
             )}
           </button>
         </form>

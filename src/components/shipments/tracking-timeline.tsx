@@ -11,7 +11,9 @@ import {
   Warehouse,
 } from "lucide-react";
 import {
+  formatCarrierMessage,
   formatCheckpointDate,
+  formatCheckpointLocation,
   formatCheckpointTime,
   formatRelativeTime,
 } from "@/lib/format";
@@ -114,7 +116,7 @@ export function TrackingTimeline({ events }: TrackingTimelineProps) {
   return (
     <section className="dt-card dt-fade-up p-5" aria-label="Tracking event timeline">
       <div className="mb-4 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2 text-[0.82rem] font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+        <span className="inline-flex items-center gap-2 text-[0.86rem] font-semibold text-muted-foreground">
           <Route className="size-4" style={{ color: "var(--icon-brand-fg)" }} aria-hidden="true" />
           Tracking Events
         </span>
@@ -191,7 +193,7 @@ export function TrackingTimeline({ events }: TrackingTimelineProps) {
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <p className="text-[0.9rem] font-semibold leading-snug text-foreground">
-                        {event.message}
+                        {formatCarrierMessage(event.message)}
                       </p>
                       <span className="dt-tabular text-[0.75rem] text-muted-foreground">
                         {formatRelativeTime(event.occurredAt)}
@@ -199,7 +201,7 @@ export function TrackingTimeline({ events }: TrackingTimelineProps) {
                     </div>
                     <p className="mt-1 inline-flex items-center gap-1.5 text-[0.82rem] text-muted-foreground">
                       <MapPin className="size-3.5 shrink-0 opacity-75" aria-hidden="true" />
-                      <span>{event.location || "Location not specified"}</span>
+                      <span>{formatCheckpointLocation(event.location)}</span>
                     </p>
                   </div>
                 </div>

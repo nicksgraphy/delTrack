@@ -1,4 +1,9 @@
 import { getCarrierByCode, isKnownCarrierCode } from "@/lib/carriers/catalog";
+import {
+  formatCarrierMessage,
+  formatLocationName,
+  isGenericCountryLocation,
+} from "@/lib/format";
 import type { CarrierCode, Shipment, ShipmentStatus, TrackingEvent } from "@/types/shipment";
 
 export interface ShipmentRow {
@@ -73,8 +78,8 @@ export function mapEventRowToDomain(row: TrackingEventRow): TrackingEvent {
     id: row.id,
     shipmentId: row.shipment_id,
     status: row.status,
-    message: row.message,
-    location: row.location,
+    message: formatCarrierMessage(row.message),
+    location: formatLocationName(row.location),
     occurredAt: row.occurred_at,
     externalEventHash: row.external_event_hash,
     latitude,
@@ -95,6 +100,21 @@ export function mapShipmentRowToDomain(
     .map(mapEventRowToDomain)
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt));
 
+  const cleanedOrigin = formatLocationName(row.origin_location);
+  const earliestCity =
+    [...events].reverse().find((ev) => ev.location && !isGenericCountryLocation(ev.location))
+      ?.location ?? null;
+  const originLocation =
+    (cleanedOrigin && !isGenericCountryLocation(cleanedOrigin) ? cleanedOrigin : null) ??
+    earliestCity ??
+    cleanedOrigin;
+
+  const cleanedDestination = formatLocationName(row.destination_location);
+  const destinationLocation =
+    cleanedDestination && !isGenericCountryLocation(cleanedDestination)
+      ? cleanedDestination
+      : null;
+
   return {
     id: row.id,
     trackingNumber: row.tracking_number,
@@ -102,9 +122,9 @@ export function mapShipmentRowToDomain(
     carrierName,
     title: row.title,
     status: row.status,
-    statusDetail: row.status_detail,
-    originLocation: row.origin_location,
-    destinationLocation: row.destination_location,
+    statusDetail: formatCarrierMessage(row.status_detail) || null,
+    originLocation,
+    destinationLocation,
     estimatedDeliveryAt: row.estimated_delivery_at,
     deliveredAt: row.delivered_at,
     lastCheckpointAt: row.last_checkpoint_at,

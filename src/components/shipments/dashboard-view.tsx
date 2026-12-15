@@ -44,7 +44,7 @@ interface DashboardViewProps {
 
 const SORT_LABELS: Record<ShipmentSortOption, string> = {
   updated_desc: "Recently updated",
-  eta_asc: "ETA soonest",
+  eta_asc: "Arriving soonest",
   created_desc: "Newest added",
 };
 
@@ -275,7 +275,7 @@ export function DashboardView({ onOpenAddShipment }: DashboardViewProps) {
       <section aria-label="Tracked shipments" className="space-y-3.5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
-            <h2 className="text-[1rem] font-bold tracking-[-0.02em] text-foreground uppercase">
+            <h2 className="text-[1.06rem] font-bold tracking-[-0.02em] text-foreground">
               Shipments
             </h2>
             <span className="dt-tabular rounded-[7px] bg-muted px-2 py-0.5 text-[0.76rem] font-semibold text-muted-foreground">
@@ -352,7 +352,7 @@ export function DashboardView({ onOpenAddShipment }: DashboardViewProps) {
             </SelectTrigger>
             <SelectContent className="font-mono text-sm">
               <SelectItem value="updated_desc">Recently updated</SelectItem>
-              <SelectItem value="eta_asc">ETA soonest</SelectItem>
+              <SelectItem value="eta_asc">Arriving soonest</SelectItem>
               <SelectItem value="created_desc">Newest added</SelectItem>
             </SelectContent>
           </Select>

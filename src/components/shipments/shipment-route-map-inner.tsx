@@ -5,6 +5,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { LocateFixed, MapPin, MapPinned, Route } from "lucide-react";
 import { useDelTrackTheme } from "@/context/theme-context";
+import { formatLocationName } from "@/lib/format";
 import type { ShipmentStatus } from "@/types/shipment";
 
 export interface RouteMapStop {
@@ -268,13 +269,17 @@ export function ShipmentRouteMapInner({
     );
   }
 
-  const resolvedOrigin = originLabel ?? stops[0]?.location ?? "—";
+  const resolvedOrigin =
+    formatLocationName(originLabel) ?? formatLocationName(stops[0]?.location) ?? "—";
   const resolvedCurrent =
-    currentLabel ??
-    stops.find((s) => s.kind === "current")?.location ??
-    stops[stops.length - 1]?.location ??
+    formatLocationName(currentLabel) ??
+    formatLocationName(stops.find((s) => s.kind === "current")?.location) ??
+    formatLocationName(stops[stops.length - 1]?.location) ??
     "—";
-  const resolvedDestination = destinationLabel ?? stops[stops.length - 1]?.location ?? "—";
+  const resolvedDestination =
+    formatLocationName(destinationLabel) ??
+    formatLocationName(stops.find((s) => s.kind === "destination")?.location) ??
+    "—";
 
   return (
     <div className="dt-card overflow-hidden">
@@ -290,7 +295,7 @@ export function ShipmentRouteMapInner({
           >
             <MapPinned className="size-4" aria-hidden="true" />
           </span>
-          <span className="text-[0.84rem] font-semibold tracking-[0.04em] text-foreground uppercase">
+          <span className="text-[0.88rem] font-semibold text-foreground">
             Live Route Map
           </span>
         </div>
@@ -328,14 +333,14 @@ export function ShipmentRouteMapInner({
         <div ref={containerRef} className="size-full z-0" />
       </div>
 
-      {/* Segmented Route Summary Footer (Current Column Highlighted) */}
+      {/* Segmented Route Summary Footer (Uniform Alignment, Current Highlighted) */}
       <div className="grid grid-cols-3 divide-x divide-border border-t border-border bg-background/40">
         <div className="px-3.5 py-3">
-          <span className="block text-[0.7rem] font-medium tracking-[0.05em] text-muted-foreground uppercase">
+          <span className="flex h-4 items-center gap-1.5 text-[0.75rem] leading-none font-medium text-muted-foreground">
             Origin
           </span>
           <span
-            className="mt-1 block truncate text-[0.82rem] font-semibold text-foreground"
+            className="mt-1.5 block truncate text-[0.84rem] leading-snug font-semibold text-foreground"
             title={resolvedOrigin}
           >
             {resolvedOrigin}
@@ -352,7 +357,7 @@ export function ShipmentRouteMapInner({
             aria-hidden="true"
           />
           <span
-            className="inline-flex items-center gap-1.5 text-[0.7rem] font-bold tracking-[0.05em] uppercase"
+            className="flex h-4 items-center gap-1.5 text-[0.75rem] leading-none font-bold"
             style={{ color: "var(--icon-brand-fg)" }}
           >
             <span
@@ -363,7 +368,7 @@ export function ShipmentRouteMapInner({
             <span>Current</span>
           </span>
           <span
-            className="mt-1 block truncate text-[0.86rem] font-bold text-foreground"
+            className="mt-1.5 block truncate text-[0.84rem] leading-snug font-bold text-foreground"
             title={resolvedCurrent}
           >
             {resolvedCurrent}
@@ -371,11 +376,11 @@ export function ShipmentRouteMapInner({
         </div>
 
         <div className="px-3.5 py-3">
-          <span className="block text-[0.7rem] font-medium tracking-[0.05em] text-muted-foreground uppercase">
+          <span className="flex h-4 items-center gap-1.5 text-[0.75rem] leading-none font-medium text-muted-foreground">
             Destination
           </span>
           <span
-            className="mt-1 block truncate text-[0.82rem] font-semibold text-foreground"
+            className="mt-1.5 block truncate text-[0.84rem] leading-snug font-semibold text-foreground"
             title={resolvedDestination}
           >
             {resolvedDestination}
