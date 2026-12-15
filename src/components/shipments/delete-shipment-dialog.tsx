@@ -44,11 +44,11 @@ export function DeleteShipmentDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="font-mono">
         <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2 text-sm font-bold">
+          <AlertDialogTitle className="flex items-center gap-2 text-[1rem] font-bold">
             <Trash2 className="size-4 text-destructive" aria-hidden="true" />
             <span>Delete shipment?</span>
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-xs leading-relaxed">
+          <AlertDialogDescription className="text-[0.86rem] leading-relaxed">
             This will permanently remove{" "}
             <span className="font-semibold text-foreground">
               {shipment?.title || shipment?.trackingNumber}
@@ -58,7 +58,7 @@ export function DeleteShipmentDialog({
         </AlertDialogHeader>
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={submitting} className="text-xs">
+          <AlertDialogCancel disabled={submitting} className="h-10 text-[0.84rem]">
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
@@ -67,7 +67,7 @@ export function DeleteShipmentDialog({
               void handleConfirm();
             }}
             disabled={submitting}
-            className="bg-destructive text-white hover:bg-destructive/90 text-xs"
+            className="h-10 bg-destructive text-[0.84rem] text-white hover:bg-destructive/90"
           >
             {submitting ? (
               <>

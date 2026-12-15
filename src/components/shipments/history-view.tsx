@@ -5,14 +5,13 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowLeft,
-  CheckCircle2,
-  History,
+  CircleCheckBig,
+  Clock4,
   RotateCcw,
   Search,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -21,6 +20,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DeleteShipmentDialog } from "@/components/shipments/delete-shipment-dialog";
+import { EditShipmentDialog } from "@/components/shipments/edit-shipment-dialog";
+import { HistorySkeleton } from "@/components/shipments/page-skeletons";
 import { ShipmentCard } from "@/components/shipments/shipment-card";
 import { useTrackingMode } from "@/context/tracking-mode-context";
 import { CARRIERS } from "@/lib/carriers/catalog";
@@ -32,6 +33,7 @@ type HistoryScope = "all_history" | "delivered" | "archived";
 
 export function HistoryView() {
   const {
+    hydrated,
     shipments,
     loading,
     error,
@@ -43,6 +45,7 @@ export function HistoryView() {
   const [scope, setScope] = useState<HistoryScope>("all_history");
   const [search, setSearch] = useState("");
   const [carrierFilter, setCarrierFilter] = useState<CarrierCode | "all">("all");
+  const [editTarget, setEditTarget] = useState<Shipment | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Shipment | null>(null);
 
   const allHistoryShipments = useMemo(
@@ -76,7 +79,12 @@ export function HistoryView() {
     });
   }, [allHistoryShipments, scope, search, carrierFilter]);
 
-  const hasFilters = search.trim().length > 0 || carrierFilter !== "all" || scope !== "all_history";
+  const hasFilters =
+    search.trim().length > 0 || carrierFilter !== "all" || scope !== "all_history";
+
+  if (!hydrated || loading) {
+    return <HistorySkeleton />;
+  }
 
   const handleToggleArchive = async (shipment: Shipment) => {
     try {
@@ -112,19 +120,19 @@ export function HistoryView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span
-            className="flex size-10 shrink-0 items-center justify-center rounded-[11px]"
+            className="flex size-11 shrink-0 items-center justify-center rounded-[12px]"
             style={{
               backgroundColor: "var(--icon-green-bg)",
               color: "var(--icon-green-fg)",
             }}
           >
-            <History className="size-5" aria-hidden="true" />
+            <Clock4 className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="text-[1.15rem] font-bold tracking-[-0.03em] text-foreground uppercase">
+            <h1 className="text-[1.28rem] font-bold tracking-[-0.03em] text-foreground">
               Shipment History
             </h1>
-            <p className="text-[0.74rem] text-muted-foreground">
+            <p className="text-[0.84rem] text-muted-foreground">
               Delivered and archived packages
             </p>
           </div>
@@ -132,14 +140,14 @@ export function HistoryView() {
 
         <Link
           href="/"
-          className="inline-flex h-9 items-center gap-1.5 rounded-[11px] border border-border bg-card px-3 text-[0.75rem] font-medium text-foreground transition-colors hover:bg-muted"
+          className="inline-flex h-10 items-center gap-2 rounded-[11px] border border-border bg-card px-3.5 text-[0.84rem] font-medium text-foreground transition-colors hover:bg-muted"
         >
-          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          <ArrowLeft className="size-4" aria-hidden="true" />
           <span>Dashboard</span>
         </Link>
       </div>
 
-      {/* Live Error Banner */}
+      {/* Error Banner */}
       {error && (
         <section
           role="alert"
@@ -148,7 +156,7 @@ export function HistoryView() {
         >
           <div className="flex items-start gap-3">
             <span
-              className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-[9px]"
+              className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-[10px]"
               style={{
                 backgroundColor: "var(--icon-rose-bg)",
                 color: "var(--icon-rose-fg)",
@@ -157,17 +165,19 @@ export function HistoryView() {
               <AlertCircle className="size-4" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-[0.8rem] font-semibold text-foreground">Live Mode unavailable</p>
-              <p className="mt-0.5 text-[0.73rem] text-muted-foreground">{error}</p>
+              <p className="text-[0.9rem] font-semibold text-foreground">
+                Unable to load shipment history
+              </p>
+              <p className="mt-0.5 text-[0.82rem] text-muted-foreground">{error}</p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => void reloadShipments()}
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] border border-border bg-background px-3 text-[0.72rem] font-medium text-foreground hover:bg-muted"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border border-border bg-background px-3.5 text-[0.82rem] font-medium text-foreground hover:bg-muted"
             >
-              <RotateCcw className="size-3" aria-hidden="true" />
+              <RotateCcw className="size-3.5" aria-hidden="true" />
               <span>Retry</span>
             </button>
           </div>
@@ -178,7 +188,7 @@ export function HistoryView() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-sm">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <input
@@ -186,16 +196,16 @@ export function HistoryView() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search history..."
-            className="h-10 w-full rounded-[12px] border border-border bg-card pr-8 pl-9 text-[0.76rem] text-foreground outline-none transition-colors placeholder:text-muted-foreground/75 focus:border-foreground"
+            className="h-11 w-full rounded-[12px] border border-border bg-card pr-9 pl-10 text-[0.88rem] text-foreground outline-none transition-colors placeholder:text-muted-foreground/75 focus:border-foreground"
           />
           {search.length > 0 && (
             <button
               type="button"
               onClick={() => setSearch("")}
               aria-label="Clear search"
-              className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="absolute top-1/2 right-2.5 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              <X className="size-3.5" aria-hidden="true" />
+              <X className="size-4" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -208,14 +218,14 @@ export function HistoryView() {
                 type="button"
                 onClick={() => setScope(tab.key)}
                 className={cn(
-                  "inline-flex cursor-pointer items-center gap-1.5 rounded-[9px] px-2.5 py-1 text-[0.71rem] font-medium transition-colors",
+                  "inline-flex cursor-pointer items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[0.82rem] font-medium transition-colors",
                   scope === tab.key
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
                 <span>{tab.label}</span>
-                <span className="dt-tabular text-[0.66rem] opacity-75">{tab.count}</span>
+                <span className="dt-tabular text-[0.76rem] opacity-75">{tab.count}</span>
               </button>
             ))}
           </div>
@@ -224,10 +234,10 @@ export function HistoryView() {
             value={carrierFilter}
             onValueChange={(val) => setCarrierFilter((val ?? "all") as CarrierCode | "all")}
           >
-            <SelectTrigger className="h-9 w-[150px] rounded-[11px] bg-card text-[0.72rem]">
+            <SelectTrigger className="h-10 w-[168px] rounded-[11px] bg-card text-[0.82rem]">
               <SelectValue placeholder="All carriers" />
             </SelectTrigger>
-            <SelectContent className="font-mono text-xs">
+            <SelectContent className="font-mono text-sm">
               <SelectItem value="all">All carriers</SelectItem>
               {CARRIERS.map((carrier) => (
                 <SelectItem key={carrier.code} value={carrier.code}>
@@ -239,19 +249,14 @@ export function HistoryView() {
         </div>
       </div>
 
-      {/* History List / Skeleton / Empty States */}
-      {loading ? (
-        <div className="space-y-2.5" aria-busy="true">
-          <Skeleton className="h-[72px] w-full rounded-[15px]" />
-          <Skeleton className="h-[72px] w-full rounded-[15px]" />
-          <Skeleton className="h-[72px] w-full rounded-[15px]" />
-        </div>
-      ) : filteredHistory.length > 0 ? (
-        <div className="space-y-2.5">
+      {/* History List / Empty States */}
+      {filteredHistory.length > 0 ? (
+        <div className="space-y-3">
           {filteredHistory.map((shipment) => (
             <ShipmentCard
               key={shipment.id}
               shipment={shipment}
+              onEdit={setEditTarget}
               onToggleArchive={handleToggleArchive}
               onRequestDelete={setDeleteTarget}
             />
@@ -260,18 +265,18 @@ export function HistoryView() {
       ) : (
         <section className="dt-card flex flex-col items-center justify-center px-6 py-12 text-center">
           <span
-            className="flex size-11 items-center justify-center rounded-[12px]"
+            className="flex size-12 items-center justify-center rounded-[12px]"
             style={{
               backgroundColor: "var(--icon-green-bg)",
               color: "var(--icon-green-fg)",
             }}
           >
-            <CheckCircle2 className="size-5" aria-hidden="true" />
+            <CircleCheckBig className="size-6" aria-hidden="true" />
           </span>
-          <h2 className="mt-3 text-[0.9rem] font-bold text-foreground">
+          <h2 className="mt-3.5 text-[1rem] font-bold text-foreground">
             {hasFilters ? "No matching history records" : "No completed shipments yet"}
           </h2>
-          <p className="mt-1 max-w-sm text-[0.75rem] text-muted-foreground">
+          <p className="mt-1.5 max-w-sm text-[0.84rem] leading-relaxed text-muted-foreground">
             {hasFilters
               ? "Try clearing your search or changing the history tab."
               : "Delivered or archived packages will appear here so you can review past routes and timelines."}
@@ -284,14 +289,22 @@ export function HistoryView() {
                 setSearch("");
                 setCarrierFilter("all");
               }}
-              className="mt-4 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border border-border bg-background px-3.5 text-[0.74rem] font-medium text-foreground hover:bg-muted"
+              className="mt-4 inline-flex h-10 cursor-pointer items-center gap-2 rounded-[11px] border border-border bg-background px-4 text-[0.84rem] font-medium text-foreground hover:bg-muted"
             >
-              <RotateCcw className="size-3.5" aria-hidden="true" />
+              <RotateCcw className="size-4" aria-hidden="true" />
               <span>Reset Filters</span>
             </button>
           )}
         </section>
       )}
+
+      <EditShipmentDialog
+        shipment={editTarget}
+        open={Boolean(editTarget)}
+        onOpenChange={(open) => {
+          if (!open) setEditTarget(null);
+        }}
+      />
 
       <DeleteShipmentDialog
         shipment={deleteTarget}

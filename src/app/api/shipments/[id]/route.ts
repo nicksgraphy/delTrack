@@ -8,9 +8,11 @@ import { SupabaseNotConfiguredError } from "@/lib/db/mappers";
 import {
   deleteLiveShipment,
   getLiveShipmentById,
+  syncLiveShipmentSnapshot,
   updateLiveShipment,
 } from "@/lib/db/shipments-repository";
 import { isSupabaseConfigured } from "@/lib/db/supabase-server";
+import { getLiveTrackingProvider } from "@/lib/tracking/registry";
 import { updateShipmentSchema } from "@/lib/validation/shipment-schema";
 
 interface RouteContext {
@@ -58,13 +60,38 @@ export async function PATCH(request: Request, context: RouteContext) {
     }
 
     const { id } = await context.params;
-    const shipment = await updateLiveShipment(id, parsed);
+    let shipment = await updateLiveShipment(id, parsed);
 
     if (!shipment) {
       return NextResponse.json(
         { error: "Shipment not found.", code: "NOT_FOUND" },
         { status: 404 }
       );
+    }
+
+    // If user changed carrier on an active shipment, try refreshing checkpoints under new carrier
+    if (parsed.carrierCode !== undefined && shipment.status !== "delivered") {
+      const provider = getLiveTrackingProvider();
+      if (provider.isConfigured()) {
+        try {
+          const snapshot =
+            (await provider.fetchTracking({
+              trackingNumber: shipment.trackingNumber,
+              carrierCode: shipment.carrierCode,
+              title: shipment.title,
+            })) ??
+            (await provider.registerAndFetch({
+              trackingNumber: shipment.trackingNumber,
+              carrierCode: shipment.carrierCode,
+              title: shipment.title,
+            }));
+          if (snapshot) {
+            shipment = (await syncLiveShipmentSnapshot(id, snapshot)) ?? shipment;
+          }
+        } catch {
+          // Non-fatal: keep the edited fields saved even if carrier lookup is pending
+        }
+      }
     }
 
     return NextResponse.json({ shipment }, { status: 200 });

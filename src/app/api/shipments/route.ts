@@ -8,13 +8,54 @@ import { detectCarrier } from "@/lib/carriers/detect";
 import { SupabaseNotConfiguredError } from "@/lib/db/mappers";
 import { createLiveShipment, listLiveShipments } from "@/lib/db/shipments-repository";
 import { isSupabaseConfigured } from "@/lib/db/supabase-server";
-import type { ProviderTrackingSnapshot } from "@/lib/tracking/provider";
+import type { ProviderTrackingSnapshot, TrackingProvider } from "@/lib/tracking/provider";
 import { getLiveTrackingProvider } from "@/lib/tracking/registry";
 import {
   createShipmentSchema,
   shipmentQuerySchema,
 } from "@/lib/validation/shipment-schema";
 import { computeShipmentCounts, type CarrierCode } from "@/types/shipment";
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function hasLiveCarrierInfo(snapshot: ProviderTrackingSnapshot | null): boolean {
+  if (!snapshot) return false;
+  return snapshot.events.length > 0 || snapshot.status !== "pending";
+}
+
+/**
+ * Registers a new shipment with the carrier provider and waits briefly for the
+ * initial carrier scan to arrive (AfterShip typically fetches UPS/FedEx/USPS
+ * checkpoints within 3–8 seconds of creation) so the user immediately sees
+ * live status without needing a manual refresh.
+ */
+async function registerAndWaitForInitialSync(
+  provider: TrackingProvider,
+  request: { trackingNumber: string; carrierCode: CarrierCode; title: string | null }
+): Promise<ProviderTrackingSnapshot | null> {
+  let snapshot = await provider.registerAndFetch(request);
+  if (hasLiveCarrierInfo(snapshot)) {
+    return snapshot;
+  }
+
+  // Poll up to 6 times (2s apart = ~12s max) until carrier checkpoints arrive
+  const maxAttempts = 6;
+  const delayMs = 2000;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    await sleep(delayMs);
+    const polled = await provider.fetchTracking(request);
+    if (polled) {
+      snapshot = polled;
+      if (hasLiveCarrierInfo(polled)) {
+        return polled;
+      }
+    }
+  }
+
+  return snapshot;
+}
 
 export async function GET(request: Request) {
   try {
@@ -69,7 +110,7 @@ export async function POST(request: Request) {
     const provider = getLiveTrackingProvider();
     if (provider.isConfigured()) {
       try {
-        snapshot = await provider.registerAndFetch({
+        snapshot = await registerAndWaitForInitialSync(provider, {
           trackingNumber: parsed.trackingNumber,
           carrierCode,
           title: parsed.title,
@@ -77,9 +118,7 @@ export async function POST(request: Request) {
       } catch (providerErr) {
         console.error("[DelTrack Provider Sync Warning]", providerErr);
         syncWarning =
-          providerErr instanceof Error
-            ? `Saved to database, but live carrier sync failed: ${providerErr.message}`
-            : "Saved to database, but live carrier sync failed.";
+          "Shipment saved, though carrier updates are taking a moment to appear.";
       }
     }
 

@@ -4,15 +4,15 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Home,
-  PackageCheck,
-  Clock,
-  Moon,
-  Sun,
-  Monitor,
-  UserRound,
   Check,
+  CircleUserRound,
+  Clock4,
+  Home,
   Lock,
+  Monitor,
+  Moon,
+  PackageCheck,
+  Sun,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useDelTrackTheme, type ThemePreference } from "@/context/theme-context";
@@ -29,8 +29,8 @@ import {
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Overview", icon: Home },
-  { href: "/history", label: "History", icon: Clock },
+  { href: "/", label: "Home", icon: Home },
+  { href: "/history", label: "History", icon: Clock4 },
 ] as const;
 
 const THEME_OPTIONS: readonly {
@@ -38,9 +38,9 @@ const THEME_OPTIONS: readonly {
   label: string;
   icon: typeof Sun;
 }[] = [
-  { value: "light", label: "Light mode", icon: Sun },
-  { value: "system", label: "System theme", icon: Monitor },
-  { value: "dark", label: "Dark mode", icon: Moon },
+  { value: "light", label: "Light", icon: Sun },
+  { value: "system", label: "System", icon: Monitor },
+  { value: "dark", label: "Dark", icon: Moon },
 ];
 
 function HeaderInner() {
@@ -49,7 +49,6 @@ function HeaderInner() {
   const { theme, mounted, setTheme } = useDelTrackTheme();
   const { liveStatus } = useTrackingMode();
 
-  // Keep /unlock completely clean without app navigation or controls
   if (pathname === "/unlock") {
     return null;
   }
@@ -66,24 +65,19 @@ function HeaderInner() {
   };
 
   return (
-    <header className="mb-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2.5">
+    <header className="mb-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
       {/* Brand */}
       <Link
         href="/"
         className="group flex items-center gap-2.5 justify-self-start text-foreground transition-opacity hover:opacity-90"
       >
-        <span className="dt-brand-surface relative flex size-9 items-center justify-center rounded-[11px] border border-black/10 transition-transform duration-200 group-hover:scale-105">
-          <PackageCheck className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
+        <span className="dt-brand-surface flex size-10 items-center justify-center rounded-[12px] border border-black/10 transition-transform duration-200 group-hover:scale-105">
+          <PackageCheck className="size-5" strokeWidth={2.1} aria-hidden="true" />
         </span>
-        <div className="leading-tight">
-          <span className="block text-[0.98rem] font-bold tracking-[-0.03em]">DELTRACK</span>
-          <span className="hidden text-[0.64rem] tracking-[0.06em] text-muted-foreground uppercase sm:block">
-            parcel radar
-          </span>
-        </div>
+        <span className="text-[1.12rem] font-bold tracking-[-0.03em]">DelTrack</span>
       </Link>
 
-      {/* Segmented Icon-Only Nav */}
+      {/* Centered Segmented Icon-Only Nav */}
       <nav aria-label="Main navigation" className="dt-segmented inline-flex justify-self-center">
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const isActive =
@@ -98,103 +92,45 @@ function HeaderInner() {
               aria-label={label}
               title={label}
               className={cn(
-                "inline-flex size-8 items-center justify-center rounded-[9px] transition-colors",
+                "inline-flex size-9 items-center justify-center rounded-[9px] transition-colors",
                 isActive
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              <Icon className="size-4" aria-hidden="true" />
+              <Icon className="size-[18px]" strokeWidth={2} aria-hidden="true" />
             </Link>
           );
         })}
       </nav>
 
-      {/* Profile / Settings Menu */}
+      {/* Profile / Settings Menu (Client-Ready — no dev status) */}
       <div className="justify-self-end">
         <DropdownMenu>
           <DropdownMenuTrigger
-            aria-label="Profile and settings"
-            title="Profile & Settings"
-            className="relative flex size-9 cursor-pointer items-center justify-center rounded-[11px] border border-border bg-card text-foreground shadow-2xs transition-all duration-150 hover:border-foreground/30 hover:bg-muted active:scale-95"
+            aria-label="Settings"
+            title="Settings"
+            className="flex size-10 cursor-pointer items-center justify-center rounded-[12px] border border-border bg-card text-foreground shadow-2xs transition-all duration-150 hover:border-foreground/30 hover:bg-muted active:scale-95"
           >
-            <UserRound className="size-4" aria-hidden="true" />
-            {liveStatus?.supabaseConfigured && liveStatus.providerConfigured && (
-              <span
-                className="absolute top-1.5 right-1.5 size-1.5 rounded-full"
-                style={{ backgroundColor: "var(--tint-delivered-dot)" }}
-                aria-hidden="true"
-              />
-            )}
+            <CircleUserRound className="size-[19px]" strokeWidth={1.9} aria-hidden="true" />
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="end" sideOffset={6} className="w-60 font-mono">
+          <DropdownMenuContent align="end" sideOffset={6} className="w-52 font-mono">
             <DropdownMenuGroup>
-              <DropdownMenuLabel className="text-[0.68rem] tracking-[0.05em] uppercase">
-                Backend Status
-              </DropdownMenuLabel>
-              <div className="space-y-1 px-2 py-1 text-[0.7rem]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-muted-foreground">Supabase DB</span>
-                  <span
-                    className="font-semibold"
-                    style={{
-                      color: liveStatus?.supabaseConfigured
-                        ? "var(--icon-green-fg)"
-                        : "var(--muted-foreground)",
-                    }}
-                  >
-                    {liveStatus?.supabaseConfigured ? "Connected" : "Not set"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-muted-foreground">Carrier API</span>
-                  <span
-                    className="font-semibold"
-                    style={{
-                      color: liveStatus?.providerConfigured
-                        ? "var(--icon-green-fg)"
-                        : "var(--icon-orange-fg)",
-                    }}
-                  >
-                    {liveStatus?.providerConfigured
-                      ? liveStatus.providerDisplayName
-                      : "Not configured"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-muted-foreground">Passcode Lock</span>
-                  <span
-                    className="font-semibold"
-                    style={{
-                      color: liveStatus?.passcodeEnabled
-                        ? "var(--icon-green-fg)"
-                        : "var(--muted-foreground)",
-                    }}
-                  >
-                    {liveStatus?.passcodeEnabled ? "Active" : "Off"}
-                  </span>
-                </div>
-              </div>
-            </DropdownMenuGroup>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="text-[0.68rem] tracking-[0.05em] uppercase">
+              <DropdownMenuLabel className="text-xs font-semibold">
                 Appearance
               </DropdownMenuLabel>
               {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
                 <DropdownMenuItem
                   key={value}
                   onClick={() => setTheme(value)}
-                  className="justify-between text-xs"
+                  className="justify-between py-2 text-[0.82rem]"
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <Icon className="size-3.5 text-muted-foreground" />
+                  <span className="inline-flex items-center gap-2.5">
+                    <Icon className="size-4 text-muted-foreground" />
                     <span>{label}</span>
                   </span>
-                  {mounted && theme === value && <Check className="size-3.5" />}
+                  {mounted && theme === value && <Check className="size-4" />}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
@@ -206,9 +142,9 @@ function HeaderInner() {
                   <DropdownMenuItem
                     variant="destructive"
                     onClick={handleLockApp}
-                    className="text-xs"
+                    className="py-2 text-[0.82rem]"
                   >
-                    <Lock className="size-3.5" />
+                    <Lock className="size-4" />
                     <span>Lock App</span>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
@@ -223,7 +159,7 @@ function HeaderInner() {
 
 export function AppHeader() {
   return (
-    <Suspense fallback={<div className="mb-5 h-9" />}>
+    <Suspense fallback={<div className="mb-6 h-10" />}>
       <HeaderInner />
     </Suspense>
   );

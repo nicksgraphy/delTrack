@@ -117,20 +117,20 @@ export function PullToRefresh({ children }: Readonly<{ children: React.ReactNode
         )}
         style={{ height: `${indicatorHeight}px` }}
       >
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-[0.7rem] font-medium text-foreground shadow-xs">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-[0.8rem] font-medium text-foreground shadow-xs">
           {refreshing ? (
             <>
-              <Loader2 className="size-3.5 animate-spin text-amber-500" aria-hidden="true" />
+              <Loader2 className="size-4 animate-spin text-amber-500" aria-hidden="true" />
               <span>Refreshing...</span>
             </>
           ) : readyToRelease ? (
             <>
-              <RefreshCw className="size-3.5 text-amber-500" aria-hidden="true" />
+              <RefreshCw className="size-4 text-amber-500" aria-hidden="true" />
               <span>Release to refresh</span>
             </>
           ) : (
             <>
-              <ArrowDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <ArrowDown className="size-4 text-muted-foreground" aria-hidden="true" />
               <span className="text-muted-foreground">Pull to refresh</span>
             </>
           )}

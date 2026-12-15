@@ -1,4 +1,9 @@
 import {
+  formatCarrierMessage,
+  formatLocationName,
+  isGenericCountryLocation,
+} from "@/lib/format";
+import {
   buildEventHash,
   normalizeExternalStatus,
   normalizeIsoTimestamp,
@@ -75,11 +80,14 @@ export function mapAfterShipTrackingPayload(
         normalizeIsoTimestamp(cp.checkpoint_date ?? cp.checkpoint_time ?? cp.created_at, syncedAt) ??
         syncedAt;
       const status = normalizeExternalStatus(cp.tag);
-      const message = (cp.message || cp.subtag_message || "Tracking update received").trim();
-      const location =
+      const message = formatCarrierMessage(
+        cp.message || cp.subtag_message || "Tracking update received"
+      );
+      const rawLocation =
         joinLocation([cp.city, cp.state]) ||
         (cp.location && cp.location.trim()) ||
         joinLocation([cp.country_iso3]);
+      const location = formatLocationName(rawLocation);
 
       return {
         status,
@@ -95,6 +103,9 @@ export function mapAfterShipTrackingPayload(
   const status = normalizeExternalStatus(tracking.tag);
   const latestEvent = events[0] ?? null;
   const earliestEvent = events[events.length - 1] ?? null;
+  const earliestCityEvent =
+    [...events].reverse().find((ev) => ev.location && !isGenericCountryLocation(ev.location)) ??
+    null;
 
   const deliveredAt =
     normalizeIsoTimestamp(tracking.shipment_delivery_date) ??
@@ -106,14 +117,26 @@ export function mapAfterShipTrackingPayload(
       tracking.courier_estimated_delivery_date?.estimated_delivery_date
   );
 
+  const rawOrigin = formatLocationName(joinLocation([tracking.origin_city, tracking.origin_state]));
+  const originLocation =
+    (rawOrigin && !isGenericCountryLocation(rawOrigin) ? rawOrigin : null) ??
+    earliestCityEvent?.location ??
+    rawOrigin ??
+    earliestEvent?.location ??
+    null;
+
+  const rawDest = formatLocationName(
+    joinLocation([tracking.destination_city, tracking.destination_state])
+  );
+  const destinationLocation = rawDest && !isGenericCountryLocation(rawDest) ? rawDest : null;
+
   return {
     providerName: "aftership",
     providerTrackingId: tracking.id ?? null,
     status,
-    statusDetail: tracking.subtag_message ?? latestEvent?.message ?? null,
-    originLocation:
-      joinLocation([tracking.origin_city, tracking.origin_state]) ?? earliestEvent?.location ?? null,
-    destinationLocation: joinLocation([tracking.destination_city, tracking.destination_state]),
+    statusDetail: formatCarrierMessage(tracking.subtag_message ?? latestEvent?.message ?? "") || null,
+    originLocation,
+    destinationLocation,
     estimatedDeliveryAt,
     deliveredAt,
     lastCheckpointAt: latestEvent?.occurredAt ?? null,

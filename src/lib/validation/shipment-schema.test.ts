@@ -69,6 +69,23 @@ describe("updateShipmentSchema", () => {
     const clearTitle = updateShipmentSchema.parse({ title: "" });
     assert.equal(clearTitle.title, null);
   });
+
+  it("supports editing carrierCode and destinationLocation", () => {
+    const parsed = updateShipmentSchema.parse({
+      title: "  Gap Jacket  ",
+      carrierCode: "fedex",
+      destinationLocation: "  Austin, TX  ",
+    });
+
+    assert.equal(parsed.title, "Gap Jacket");
+    assert.equal(parsed.carrierCode, "fedex");
+    assert.equal(parsed.destinationLocation, "Austin, TX");
+
+    const clearedDest = updateShipmentSchema.parse({
+      destinationLocation: "   ",
+    });
+    assert.equal(clearedDest.destinationLocation, null);
+  });
 });
 
 describe("shipmentQuerySchema", () => {

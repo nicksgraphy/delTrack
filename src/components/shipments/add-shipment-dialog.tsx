@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   CheckCircle2,
   Loader2,
   PackagePlus,
+  Radio,
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -42,14 +43,25 @@ interface AddShipmentDialogProps {
   initialTrackingNumber?: string;
 }
 
+const SYNC_LOADING_STEPS = [
+  "Registering package with carrier...",
+  "Fetching latest tracking scans...",
+  "Preparing delivery timeline & map...",
+] as const;
+
 interface AddShipmentFormProps {
   initialTrackingNumber: string;
   onClose: () => void;
+  onBusyChange: (busy: boolean) => void;
 }
 
-function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProps) {
+function AddShipmentForm({
+  initialTrackingNumber,
+  onClose,
+  onBusyChange,
+}: AddShipmentFormProps) {
   const router = useRouter();
-  const { liveStatus, addShipment } = useTrackingMode();
+  const { addShipment } = useTrackingMode();
 
   const [trackingNumber, setTrackingNumber] = useState(initialTrackingNumber.trim());
   const [carrierOverride, setCarrierOverride] = useState<CarrierCode | null>(null);
@@ -57,6 +69,16 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [stepIdx, setStepIdx] = useState(0);
+
+  // Cycle reassuring status messages while waiting for live carrier scans
+  useEffect(() => {
+    if (!submitting) return;
+    const timer = window.setInterval(() => {
+      setStepIdx((prev) => (prev < SYNC_LOADING_STEPS.length - 1 ? prev + 1 : prev));
+    }, 2600);
+    return () => window.clearInterval(timer);
+  }, [submitting]);
 
   const detection = useMemo(() => detectCarrier(trackingNumber), [trackingNumber]);
 
@@ -82,7 +104,9 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
       return;
     }
 
+    setStepIdx(0);
     setSubmitting(true);
+    onBusyChange(true);
     try {
       const { shipment: created, syncWarning } = await addShipment({
         trackingNumber: validation.data.trackingNumber,
@@ -90,13 +114,12 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
         title: validation.data.title ?? undefined,
       });
 
+      const statusText = created.status.replaceAll("_", " ");
       const description = syncWarning
         ? syncWarning
-        : !liveStatus?.providerConfigured
-          ? `${created.carrierName} · Saved in Supabase`
-          : `${created.carrierName} · Synced`;
+        : `${created.carrierName} · ${statusText}`;
 
-      toast.success(`Saved ${created.title || `#${created.trackingNumber}`}`, {
+      toast.success(`Added ${created.title || `#${created.trackingNumber}`}`, {
         description,
         action: {
           label: "View",
@@ -106,18 +129,64 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
       onClose();
     } catch (err) {
       setFormError(
-        err instanceof Error ? err.message : "Could not save shipment. Please try again."
+        err instanceof Error ? err.message : "Could not add shipment. Please try again."
       );
     } finally {
       setSubmitting(false);
+      onBusyChange(false);
     }
   };
+
+  // Dedicated Live Lookup Loading Screen while waiting for latest carrier scans
+  if (submitting) {
+    return (
+      <div className="flex flex-col items-center justify-center space-y-5 py-8 text-center">
+        <div className="relative flex size-16 items-center justify-center">
+          <span
+            className="dt-live-ring absolute inset-0 rounded-2xl"
+            style={{ backgroundColor: "var(--brand-solid)" }}
+            aria-hidden="true"
+          />
+          <span className="dt-brand-surface relative flex size-16 items-center justify-center rounded-2xl border border-black/10">
+            <Radio className="size-7" strokeWidth={2} aria-hidden="true" />
+          </span>
+        </div>
+
+        <div className="space-y-1.5">
+          <p className="text-[0.98rem] font-bold text-foreground">
+            Getting latest tracking updates
+          </p>
+          <p className="text-[0.82rem] text-muted-foreground">
+            {SYNC_LOADING_STEPS[stepIdx]}
+          </p>
+        </div>
+
+        <div className="w-full max-w-xs space-y-2">
+          <div className="grid grid-cols-3 gap-1.5">
+            {SYNC_LOADING_STEPS.map((_, idx) => (
+              <span
+                key={idx}
+                className="h-1.5 rounded-full transition-colors duration-300"
+                style={{
+                  backgroundColor:
+                    idx <= stepIdx ? "var(--brand-solid)" : "var(--muted)",
+                }}
+              />
+            ))}
+          </div>
+          <p className="text-[0.74rem] text-muted-foreground">
+            {resolvedCarrier.name} · #{detection.normalizedTrackingNumber || trackingNumber}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* Tracking Number Input + Live Carrier Detection */}
       <div className="space-y-2">
-        <Label htmlFor="tracking-number" className="text-[0.74rem] font-semibold uppercase">
+        <Label htmlFor="tracking-number" className="text-[0.84rem] font-semibold">
           Tracking Number <span className="text-destructive">*</span>
         </Label>
 
@@ -140,17 +209,17 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
           autoComplete="off"
           autoFocus
           aria-invalid={Boolean(fieldErrors.trackingNumber)}
-          className="h-10 rounded-[11px] font-mono text-[0.8rem]"
+          className="h-11 rounded-[11px] font-mono text-[0.9rem]"
         />
 
         {fieldErrors.trackingNumber ? (
-          <p className="flex items-center gap-1.5 text-[0.72rem] text-destructive">
-            <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+          <p className="flex items-center gap-1.5 text-[0.8rem] text-destructive">
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
             <span>{fieldErrors.trackingNumber}</span>
           </p>
         ) : detection.detected ? (
           <div
-            className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border px-3 py-2 text-[0.71rem]"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border px-3 py-2 text-[0.78rem]"
             style={{
               backgroundColor:
                 detection.detected.confidence === "high"
@@ -168,13 +237,12 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
           >
             <span className="inline-flex items-center gap-1.5 font-medium">
               {detection.detected.confidence === "high" ? (
-                <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
+                <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
               ) : (
-                <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
+                <Sparkles className="size-4 shrink-0" aria-hidden="true" />
               )}
               <span>
-                Detected: <strong>{detection.detected.carrierName}</strong> (
-                {detection.detected.confidence})
+                Detected: <strong>{detection.detected.carrierName}</strong>
               </span>
             </span>
             {carrierOverride && carrierOverride !== detection.detected.carrierCode && (
@@ -188,8 +256,8 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
             )}
           </div>
         ) : detection.normalizedTrackingNumber.length >= 6 ? (
-          <p className="text-[0.71rem] text-muted-foreground">
-            No automatic carrier match — select the carrier below.
+          <p className="text-[0.78rem] text-muted-foreground">
+            Carrier not detected automatically — pick one below.
           </p>
         ) : null}
       </div>
@@ -197,10 +265,10 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
       {/* Carrier Select */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="carrier-select" className="text-[0.74rem] font-semibold uppercase">
+          <Label htmlFor="carrier-select" className="text-[0.84rem] font-semibold">
             Carrier
           </Label>
-          <span className="text-[0.68rem] text-muted-foreground">
+          <span className="text-[0.74rem] text-muted-foreground">
             {carrierOverride
               ? "Manual selection"
               : detection.detected
@@ -217,11 +285,11 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
         >
           <SelectTrigger
             id="carrier-select"
-            className="h-10 w-full rounded-[11px] bg-background text-[0.78rem]"
+            className="h-11 w-full rounded-[11px] bg-background text-[0.88rem]"
           >
             <SelectValue>{resolvedCarrier.name}</SelectValue>
           </SelectTrigger>
-          <SelectContent className="font-mono text-xs">
+          <SelectContent className="font-mono text-sm">
             {CARRIERS.map((carrier) => (
               <SelectItem key={carrier.code} value={carrier.code}>
                 {carrier.name}
@@ -230,16 +298,16 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
           </SelectContent>
         </Select>
 
-        <p className="text-[0.68rem] text-muted-foreground">{resolvedCarrier.formatHint}</p>
+        <p className="text-[0.74rem] text-muted-foreground">{resolvedCarrier.formatHint}</p>
       </div>
 
       {/* Optional Friendly Label */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="shipment-title" className="text-[0.74rem] font-semibold uppercase">
-            Package Label <span className="font-normal text-muted-foreground">(optional)</span>
+          <Label htmlFor="shipment-title" className="text-[0.84rem] font-semibold">
+            Package Name <span className="font-normal text-muted-foreground">(optional)</span>
           </Label>
-          <span className="dt-tabular text-[0.66rem] text-muted-foreground">
+          <span className="dt-tabular text-[0.72rem] text-muted-foreground">
             {title.length}/80
           </span>
         </div>
@@ -250,12 +318,12 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           maxLength={80}
-          placeholder="e.g. Mechanical Keyboard, Running Shoes"
-          className="h-10 rounded-[11px] text-[0.8rem]"
+          placeholder="e.g. Gap Pants, Running Shoes"
+          className="h-11 rounded-[11px] text-[0.9rem]"
         />
 
         {fieldErrors.title && (
-          <p className="text-[0.72rem] text-destructive">{fieldErrors.title}</p>
+          <p className="text-[0.78rem] text-destructive">{fieldErrors.title}</p>
         )}
       </div>
 
@@ -263,7 +331,7 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
       {formError && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-[11px] border px-3 py-2.5 text-[0.73rem]"
+          className="flex items-start gap-2 rounded-[11px] border px-3.5 py-2.5 text-[0.8rem]"
           style={{
             backgroundColor: "var(--tint-exception-bg)",
             borderColor: "var(--tint-exception-border)",
@@ -280,7 +348,7 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
           type="button"
           onClick={onClose}
           disabled={submitting}
-          className="inline-flex h-10 cursor-pointer items-center justify-center rounded-[11px] border border-border bg-card px-4 text-[0.76rem] font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+          className="inline-flex h-11 cursor-pointer items-center justify-center rounded-[11px] border border-border bg-card px-4 text-[0.84rem] font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
         >
           Cancel
         </button>
@@ -288,15 +356,15 @@ function AddShipmentForm({ initialTrackingNumber, onClose }: AddShipmentFormProp
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[11px] bg-primary px-5 text-[0.76rem] font-semibold text-primary-foreground transition-opacity hover:opacity-88 disabled:opacity-50"
+          className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[11px] bg-primary px-5 text-[0.84rem] font-semibold text-primary-foreground transition-opacity hover:opacity-88 disabled:opacity-50"
         >
           {submitting ? (
             <>
-              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-              <span>Saving...</span>
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <span>Fetching...</span>
             </>
           ) : (
-            <span>Save Shipment</span>
+            <span>Add Shipment</span>
           )}
         </button>
       </DialogFooter>
@@ -309,13 +377,20 @@ export function AddShipmentDialog({
   onOpenChange,
   initialTrackingNumber = "",
 }: AddShipmentDialogProps) {
+  const [busy, setBusy] = useState(false);
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!busy) onOpenChange(next);
+      }}
+    >
       <DialogContent className="font-mono sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-[0.95rem] font-bold">
+          <DialogTitle className="flex items-center gap-2.5 text-[1.05rem] font-bold">
             <span
-              className="flex size-7 items-center justify-center rounded-[8px]"
+              className="flex size-8 items-center justify-center rounded-[9px]"
               style={{
                 backgroundColor: "var(--icon-brand-bg)",
                 color: "var(--icon-brand-fg)",
@@ -326,8 +401,10 @@ export function AddShipmentDialog({
             <span>Add Shipment</span>
           </DialogTitle>
 
-          <DialogDescription className="text-[0.75rem] leading-relaxed">
-            Enter a tracking number to auto-detect the carrier and track delivery updates.
+          <DialogDescription className="text-[0.82rem] leading-relaxed">
+            {busy
+              ? "Please wait while we pull the latest tracking info from the carrier."
+              : "Enter a tracking number to auto-detect the carrier and pull live status."}
           </DialogDescription>
         </DialogHeader>
 
@@ -336,6 +413,7 @@ export function AddShipmentDialog({
             key={initialTrackingNumber}
             initialTrackingNumber={initialTrackingNumber}
             onClose={() => onOpenChange(false)}
+            onBusyChange={setBusy}
           />
         )}
       </DialogContent>

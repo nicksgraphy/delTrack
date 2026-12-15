@@ -16,7 +16,8 @@ export function TrackingProgress({
 }: TrackingProgressProps) {
   const meta = SHIPMENT_STATUS_META[status];
   const activeStep = meta.progressStep;
-  const isMoving = status === "in_transit" || status === "out_for_delivery" || status === "info_received";
+  const isMoving =
+    status === "in_transit" || status === "out_for_delivery" || status === "info_received";
 
   if (variant === "compact") {
     return (
@@ -30,7 +31,7 @@ export function TrackingProgress({
             <span
               key={stage}
               className={cn(
-                "h-[3.5px] w-3.5 rounded-full transition-colors duration-300",
+                "h-[4px] w-4 rounded-full transition-colors duration-300",
                 isCurrentActive && "dt-seg-active"
               )}
               style={{
@@ -52,7 +53,7 @@ export function TrackingProgress({
             <div key={stage}>
               <div
                 className={cn(
-                  "h-[4px] rounded-full transition-colors duration-300",
+                  "h-[5px] rounded-full transition-colors duration-300",
                   isCurrentActive && "dt-seg-active"
                 )}
                 style={{
@@ -60,7 +61,7 @@ export function TrackingProgress({
                 }}
               />
               <span
-                className="mt-1.5 block text-[0.65rem] font-semibold uppercase"
+                className="mt-1.5 block text-[0.76rem] font-semibold"
                 style={{
                   color: index < activeStep ? "var(--brand-fg)" : "var(--brand-muted)",
                 }}
@@ -76,29 +77,29 @@ export function TrackingProgress({
 
   return (
     <div className={cn("space-y-3", className)}>
-      <div className="flex items-center justify-between text-[0.72rem]">
-        <span className="font-semibold tracking-[0.05em] text-muted-foreground uppercase">
+      <div className="flex items-center justify-between text-[0.84rem]">
+        <span className="font-semibold text-muted-foreground">
           Delivery Progress
         </span>
         <span className="dt-tabular font-semibold text-foreground">
           {status === "exception" ? "Attention Needed" : `${activeStep} / 4`}
         </span>
       </div>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-4 gap-2.5">
         {STAGES.map((stage, index) => {
           const isCurrentActive = isMoving && index === activeStep - 1;
           return (
             <div key={stage}>
               <div
                 className={cn(
-                  "h-1.5 rounded-full transition-colors duration-300",
+                  "h-2 rounded-full transition-colors duration-300",
                   isCurrentActive && "dt-seg-active"
                 )}
                 style={{
                   backgroundColor: index < activeStep ? meta.dotVar : "var(--muted)",
                 }}
               />
-              <span className="mt-1.5 block truncate text-[0.66rem] text-muted-foreground uppercase">
+              <span className="mt-2 block truncate text-[0.76rem] font-medium text-muted-foreground">
                 {stage}
               </span>
             </div>

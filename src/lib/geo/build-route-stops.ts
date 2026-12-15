@@ -1,5 +1,11 @@
 import { resolveLocationCoords } from "@/lib/geo/locations";
-import { formatCheckpointDate, formatCheckpointTime } from "@/lib/format";
+import {
+  formatCarrierMessage,
+  formatCheckpointDate,
+  formatCheckpointTime,
+  formatLocationName,
+  isGenericCountryLocation,
+} from "@/lib/format";
 import type { RouteMapStop } from "@/components/shipments/shipment-route-map";
 import type { Shipment } from "@/types/shipment";
 
@@ -7,26 +13,11 @@ function coordsMatch(a: { lat: number; lng: number }, b: { lat: number; lng: num
   return Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lng - b.lng) < 0.01;
 }
 
-const GENERIC_COUNTRY_LOCATIONS = new Set([
-  "united states",
-  "usa",
-  "us",
-  "united states of america",
-  "canada",
-  "united kingdom",
-  "uk",
-  "germany",
-  "china",
-]);
-
-function isGenericCountryOnly(location: string | null | undefined): boolean {
-  if (!location) return false;
-  return GENERIC_COUNTRY_LOCATIONS.has(location.trim().toLowerCase());
-}
-
 /**
  * Converts a shipment's origin, chronological checkpoints, and destination into
  * ordered map stops for the interactive Leaflet route map.
+ * Country-only placeholder scans (e.g. "USA, United States") are skipped so the
+ * map never drops a misleading geographic-center pin in the middle of the country.
  */
 export function buildRouteStopsForShipment(shipment: Shipment): RouteMapStop[] {
   const stops: RouteMapStop[] = [];
@@ -36,17 +27,13 @@ export function buildRouteStopsForShipment(shipment: Shipment): RouteMapStop[] {
     (a, b) => Date.parse(a.occurredAt) - Date.parse(b.occurredAt)
   );
 
-  const hasSpecificCityScans = chronologicalEvents.some(
-    (ev) => ev.location && !isGenericCountryOnly(ev.location)
-  );
-
   for (const event of chronologicalEvents) {
-    // Skip country-center placeholder pins (e.g. "United States" on label creation)
-    // when real city-level facility scans exist so the route line stays physically accurate.
-    if (hasSpecificCityScans && isGenericCountryOnly(event.location)) {
+    // Never plot country-center placeholder pins (e.g. "USA, United States" or "United States")
+    if (isGenericCountryLocation(event.location)) {
       continue;
     }
 
+    const formattedLoc = formatLocationName(event.location);
     const coords =
       typeof event.latitude === "number" &&
       Number.isFinite(event.latitude) &&
@@ -55,23 +42,24 @@ export function buildRouteStopsForShipment(shipment: Shipment): RouteMapStop[] {
         ? {
             lat: event.latitude,
             lng: event.longitude,
-            label: event.location?.trim() || "Carrier scan",
+            label: formattedLoc || "Carrier scan",
           }
-        : resolveLocationCoords(event.location);
+        : resolveLocationCoords(formattedLoc);
     if (!coords) continue;
 
     const timestamp = `${formatCheckpointDate(event.occurredAt)} · ${formatCheckpointTime(event.occurredAt)}`;
+    const label = formatCarrierMessage(event.message);
     const prev = stops[stops.length - 1];
 
     if (prev && coordsMatch(prev, coords)) {
       // Update the existing stop with the latest checkpoint info at that same hub
-      prev.label = event.message;
+      prev.label = label;
       prev.timestamp = timestamp;
     } else {
       stops.push({
         id: event.id,
-        label: event.message,
-        location: coords.label,
+        label,
+        location: formatLocationName(coords.label) || coords.label,
         lat: coords.lat,
         lng: coords.lng,
         timestamp,
@@ -80,13 +68,17 @@ export function buildRouteStopsForShipment(shipment: Shipment): RouteMapStop[] {
     }
   }
 
-  // Ensure origin location is represented if no early event had coordinates
-  const originCoords = resolveLocationCoords(shipment.originLocation);
+  // Ensure origin location is represented if it is a real city and not yet present
+  const formattedOrigin = formatLocationName(shipment.originLocation);
+  const originCoords =
+    formattedOrigin && !isGenericCountryLocation(formattedOrigin)
+      ? resolveLocationCoords(formattedOrigin)
+      : null;
   if (originCoords && (stops.length === 0 || !coordsMatch(stops[0], originCoords))) {
     stops.unshift({
       id: `${shipment.id}-origin`,
       label: "Origin",
-      location: originCoords.label,
+      location: formattedOrigin || originCoords.label,
       lat: originCoords.lat,
       lng: originCoords.lng,
       kind: "origin",
@@ -104,15 +96,19 @@ export function buildRouteStopsForShipment(shipment: Shipment): RouteMapStop[] {
     }
   }
 
-  // Append destination stop if not already at the destination coordinates
-  const destCoords = resolveLocationCoords(shipment.destinationLocation);
+  // Append destination stop if it is a real city and not already at the current stop
+  const formattedDest = formatLocationName(shipment.destinationLocation);
+  const destCoords =
+    formattedDest && !isGenericCountryLocation(formattedDest)
+      ? resolveLocationCoords(formattedDest)
+      : null;
   if (destCoords) {
     const lastStop = stops[stops.length - 1];
     if (!lastStop) {
       stops.push({
         id: `${shipment.id}-dest`,
         label: "Destination",
-        location: destCoords.label,
+        location: formattedDest || destCoords.label,
         lat: destCoords.lat,
         lng: destCoords.lng,
         kind: "destination",
@@ -121,7 +117,7 @@ export function buildRouteStopsForShipment(shipment: Shipment): RouteMapStop[] {
       stops.push({
         id: `${shipment.id}-dest`,
         label: "Final destination",
-        location: destCoords.label,
+        location: formattedDest || destCoords.label,
         lat: destCoords.lat,
         lng: destCoords.lng,
         kind: "destination",

@@ -9,26 +9,35 @@ import {
   ArrowLeft,
   CalendarClock,
   Check,
-  CheckCircle2,
+  CircleCheckBig,
   Copy,
   ExternalLink,
   Loader2,
   PackageX,
+  PencilLine,
   RefreshCw,
   Trash2,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Skeleton } from "@/components/ui/skeleton";
 import { CarrierBadge } from "@/components/shipments/carrier-badge";
 import { DeleteShipmentDialog } from "@/components/shipments/delete-shipment-dialog";
+import { EditShipmentDialog } from "@/components/shipments/edit-shipment-dialog";
+import { ShipmentDetailSkeleton } from "@/components/shipments/page-skeletons";
 import { ShipmentRouteMap } from "@/components/shipments/shipment-route-map";
 import { StatusBadge } from "@/components/shipments/status-badge";
 import { TrackingProgress } from "@/components/shipments/tracking-progress";
 import { TrackingTimeline } from "@/components/shipments/tracking-timeline";
 import { useTrackingMode } from "@/context/tracking-mode-context";
 import { getCarrierTrackingUrl } from "@/lib/carriers/catalog";
-import { formatEtaFull, formatRelativeTime } from "@/lib/format";
+import {
+  formatCarrierMessage,
+  formatEtaFull,
+  formatRelativeTime,
+  getCurrentPackageLocation,
+  getDestinationPackageLocation,
+  getOriginPackageLocation,
+} from "@/lib/format";
 import { buildRouteStopsForShipment } from "@/lib/geo/build-route-stops";
 import type { Shipment } from "@/types/shipment";
 
@@ -41,7 +50,6 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
   const {
     hydrated,
     loading,
-    liveStatus,
     getShipmentById,
     refreshShipment,
     updateShipment,
@@ -54,6 +62,7 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
   const [refreshing, setRefreshing] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   // If deep-linking before the list has this item, fetch directly
@@ -95,33 +104,25 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
   );
 
   if (!hydrated || loading || fetchingSingle) {
-    return (
-      <div className="mx-auto max-w-[740px] space-y-4" aria-busy="true">
-        <Skeleton className="h-16 w-full rounded-[15px]" />
-        <Skeleton className="h-12 w-full rounded-[15px]" />
-        <Skeleton className="h-14 w-full rounded-[15px]" />
-        <Skeleton className="h-[290px] w-full rounded-[15px]" />
-        <Skeleton className="h-56 w-full rounded-[15px]" />
-      </div>
-    );
+    return <ShipmentDetailSkeleton />;
   }
 
   if (!shipment) {
     return (
-      <section className="dt-card mx-auto max-w-md p-6 text-center">
-        <span className="mx-auto flex size-11 items-center justify-center rounded-[12px] bg-muted text-muted-foreground">
-          <PackageX className="size-5" aria-hidden="true" />
+      <section className="dt-card mx-auto max-w-md p-7 text-center">
+        <span className="mx-auto flex size-12 items-center justify-center rounded-[12px] bg-muted text-muted-foreground">
+          <PackageX className="size-6" aria-hidden="true" />
         </span>
-        <h1 className="mt-3 text-[1rem] font-bold text-foreground">Shipment not found</h1>
-        <p className="mt-1 text-[0.76rem] leading-relaxed text-muted-foreground">
+        <h1 className="mt-3.5 text-[1.1rem] font-bold text-foreground">Shipment not found</h1>
+        <p className="mt-1.5 text-[0.84rem] leading-relaxed text-muted-foreground">
           This tracking record does not exist or may have been deleted.
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           <Link
             href="/"
-            className="inline-flex h-9 items-center gap-1.5 rounded-[11px] border border-border bg-card px-3.5 text-[0.75rem] font-medium text-foreground transition-colors hover:bg-muted"
+            className="inline-flex h-10 items-center gap-2 rounded-[11px] border border-border bg-card px-4 text-[0.84rem] font-medium text-foreground transition-colors hover:bg-muted"
           >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            <ArrowLeft className="size-4" aria-hidden="true" />
             <span>Back to Dashboard</span>
           </Link>
         </div>
@@ -130,14 +131,17 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
   }
 
   const carrierUrl = getCarrierTrackingUrl(shipment.carrierCode, shipment.trackingNumber);
-  const currentLocation =
-    shipment.events[0]?.location ?? shipment.originLocation ?? shipment.destinationLocation;
+  const currentLocation = getCurrentPackageLocation(shipment);
+  const originDisplay = getOriginPackageLocation(shipment);
+  const destinationDisplay = getDestinationPackageLocation(shipment);
+  const statusDetailText = formatCarrierMessage(shipment.statusDetail);
+  const displayTitle = shipment.title?.trim() || `#${shipment.trackingNumber}`;
 
   const handleCopyTracking = async () => {
     try {
       await navigator.clipboard.writeText(shipment.trackingNumber);
       setCopied(true);
-      toast.success("Tracking number copied to clipboard.");
+      toast.success("Tracking number copied.");
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
       toast.error("Unable to copy to clipboard.");
@@ -154,10 +158,7 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
       }
 
       if (!result.synced) {
-        toast.info(
-          result.message ||
-            "No live carrier API configured. Set TRACKING_PROVIDER and TRACKING_API_KEY in .env.local to fetch real scans."
-        );
+        toast.info(result.message || "No new carrier updates yet.");
         return;
       }
 
@@ -196,7 +197,7 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
   };
 
   return (
-    <div className="mx-auto max-w-[740px] space-y-4">
+    <div className="mx-auto max-w-[760px] space-y-4">
       {/* Header Row */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -207,16 +208,20 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
               carrierName={shipment.carrierName}
             />
             {shipment.isArchived && (
-              <span className="rounded-[6px] bg-muted px-2 py-0.5 text-[0.66rem] font-semibold text-muted-foreground uppercase">
+              <span className="rounded-[7px] bg-muted px-2.5 py-0.5 text-[0.76rem] font-semibold text-muted-foreground">
                 Archived
               </span>
             )}
           </div>
 
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-[1.15rem] font-bold tracking-[-0.03em] text-foreground sm:text-[1.35rem]">
+          <h1 className="mt-2.5 truncate text-[1.3rem] font-bold tracking-[-0.03em] text-foreground sm:text-[1.5rem]">
+            {displayTitle}
+          </h1>
+
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <span className="truncate text-[0.86rem] font-medium text-muted-foreground">
               #{shipment.trackingNumber}
-            </h1>
+            </span>
             <button
               type="button"
               onClick={handleCopyTracking}
@@ -232,10 +237,11 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
             </button>
           </div>
 
-          <p className="mt-0.5 text-[0.78rem] text-muted-foreground">
-            {shipment.title ? `${shipment.title} · ` : ""}
-            {shipment.statusDetail || "Tracking active"}
-          </p>
+          {statusDetailText && (
+            <p className="mt-1 text-[0.86rem] leading-snug text-muted-foreground">
+              {statusDetailText}
+            </p>
+          )}
         </div>
 
         <Link
@@ -247,147 +253,135 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
         </Link>
       </div>
 
-      {/* Segmented Action Strip */}
-      <div className="dt-card grid grid-cols-2 divide-x divide-border overflow-hidden text-[0.76rem]">
+      {/* Segmented Action Strip (Carrier Page | Edit | Refresh) */}
+      <div className="dt-card grid grid-cols-3 divide-x divide-border overflow-hidden text-[0.82rem]">
         {carrierUrl ? (
           <a
             href={carrierUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 px-4 py-3 font-medium text-foreground transition-colors hover:bg-muted/60"
+            className="flex items-center justify-center gap-2 px-3 py-3.5 font-medium text-foreground transition-colors hover:bg-muted/60"
           >
             <ExternalLink
-              className="size-3.5"
+              className="size-4 shrink-0"
               style={{ color: "var(--icon-blue-fg)" }}
               aria-hidden="true"
             />
-            <span>Carrier page</span>
+            <span className="truncate">Carrier</span>
           </a>
         ) : (
-          <div className="flex items-center justify-center gap-2 px-4 py-3 text-muted-foreground">
-            <ExternalLink className="size-3.5" aria-hidden="true" />
-            <span>Custom carrier</span>
+          <div className="flex items-center justify-center gap-2 px-3 py-3.5 text-muted-foreground">
+            <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">Carrier</span>
           </div>
         )}
 
         <button
           type="button"
+          onClick={() => setEditOpen(true)}
+          className="flex cursor-pointer items-center justify-center gap-2 px-3 py-3.5 font-medium text-foreground transition-colors hover:bg-muted/60"
+        >
+          <PencilLine
+            className="size-4 shrink-0"
+            style={{ color: "var(--icon-brand-fg)" }}
+            aria-hidden="true"
+          />
+          <span className="truncate">Edit</span>
+        </button>
+
+        <button
+          type="button"
           onClick={handleRefresh}
           disabled={refreshing}
-          className="flex cursor-pointer items-center justify-center gap-2 px-4 py-3 font-medium text-foreground transition-colors hover:bg-muted/60 disabled:opacity-60"
+          className="flex cursor-pointer items-center justify-center gap-2 px-3 py-3.5 font-medium text-foreground transition-colors hover:bg-muted/60 disabled:opacity-60"
         >
           {refreshing ? (
-            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+            <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
           ) : (
             <RefreshCw
-              className="size-3.5"
+              className="size-4 shrink-0"
               style={{ color: "var(--icon-orange-fg)" }}
               aria-hidden="true"
             />
           )}
-          <span>{refreshing ? "Refreshing..." : "Refresh status"}</span>
+          <span className="truncate">{refreshing ? "Updating..." : "Refresh"}</span>
         </button>
       </div>
 
       {/* Estimated Delivery / Delivered Spotlight Banner */}
       {shipment.status === "delivered" ? (
         <div
-          className="flex items-center justify-between gap-3 rounded-[14px] border px-4 py-3.5 text-[0.8rem]"
+          className="flex items-center justify-between gap-3 rounded-[14px] border px-4 py-4 text-[0.9rem]"
           style={{
             backgroundColor: "var(--tint-delivered-bg)",
             borderColor: "var(--tint-delivered-border)",
             color: "var(--tint-delivered-title)",
           }}
         >
-          <span className="inline-flex items-center gap-2 font-semibold">
-            <CheckCircle2 className="size-4" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2.5 font-semibold">
+            <CircleCheckBig className="size-[18px]" aria-hidden="true" />
             <span>Delivered</span>
           </span>
-          <span className="dt-tabular font-bold uppercase">
+          <span className="dt-tabular font-bold">
             {formatEtaFull(shipment.deliveredAt ?? shipment.lastCheckpointAt)}
           </span>
         </div>
       ) : (
-        <div className="dt-brand-surface flex items-center justify-between gap-3 rounded-[14px] px-4 py-3.5 text-[0.8rem]">
-          <span className="inline-flex items-center gap-2 font-medium">
-            <CalendarClock className="size-4" aria-hidden="true" />
+        <div className="dt-brand-surface flex items-center justify-between gap-3 rounded-[14px] px-4 py-4 text-[0.9rem]">
+          <span className="inline-flex items-center gap-2.5 font-semibold">
+            <CalendarClock className="size-[18px]" aria-hidden="true" />
             <span>Estimated delivery</span>
           </span>
-          <span className="dt-tabular font-bold uppercase">
+          <span className="dt-tabular font-bold">
             {formatEtaFull(shipment.estimatedDeliveryAt)}
           </span>
         </div>
-      )}
-
-      {/* Live Mode Unconfigured Carrier Provider Helper */}
-      {shipment.mode === "live" && liveStatus && !liveStatus.providerConfigured && (
-        <section className="dt-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
-          <div className="min-w-0">
-            <p className="text-[0.76rem] font-semibold text-foreground">
-              Carrier API not configured (`TRACKING_PROVIDER=none`)
-            </p>
-            <p className="mt-0.5 text-[0.71rem] leading-relaxed text-muted-foreground">
-              This shipment is saved in Supabase, but automatic {shipment.carrierName} scans, ETA,
-              and route coordinates require a carrier API key (e.g. AfterShip or generic HTTP
-              adapter) in <code>.env.local</code>.
-            </p>
-          </div>
-          {carrierUrl && (
-            <a
-              href={carrierUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] bg-primary px-3 text-[0.71rem] font-semibold text-primary-foreground transition-opacity hover:opacity-88"
-            >
-              <span>Track on {shipment.carrierName}</span>
-              <ExternalLink className="size-3" aria-hidden="true" />
-            </a>
-          )}
-        </section>
       )}
 
       {/* Interactive Package Route Map */}
       <ShipmentRouteMap
         stops={routeStops}
         status={shipment.status}
-        originLabel={shipment.originLocation}
+        originLabel={originDisplay}
         currentLabel={currentLocation}
-        destinationLabel={shipment.destinationLocation}
+        destinationLabel={destinationDisplay}
       />
 
       {/* Segmented Milestone Progress Card */}
-      <section className="dt-card p-4">
+      <section className="dt-card p-5">
         <TrackingProgress status={shipment.status} variant="detailed" />
       </section>
 
       {/* Tracking Event Timeline */}
       <TrackingTimeline events={shipment.events} />
 
-      {/* Segmented Summary Metadata Card */}
-      <section className="dt-card divide-y divide-border overflow-hidden text-[0.76rem]">
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
+      {/* Clean Summary Card */}
+      <section className="dt-card divide-y divide-border overflow-hidden text-[0.86rem]">
+        <div className="flex items-center justify-between gap-4 px-4 py-3.5">
           <span className="text-muted-foreground">Tracking Number</span>
           <span className="truncate font-semibold text-foreground">{shipment.trackingNumber}</span>
         </div>
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
+        <div className="flex items-center justify-between gap-4 px-4 py-3.5">
           <span className="text-muted-foreground">Carrier</span>
           <span className="font-semibold text-foreground">{shipment.carrierName}</span>
         </div>
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
-          <span className="text-muted-foreground">Route</span>
-          <span className="truncate font-semibold text-foreground">
-            {shipment.originLocation || "Origin TBD"} → {shipment.destinationLocation || "Dest TBD"}
-          </span>
+        <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+          <span className="text-muted-foreground">Current Location</span>
+          <span className="truncate font-semibold text-foreground">{currentLocation}</span>
         </div>
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
-          <span className="text-muted-foreground">Last Synced</span>
+        {destinationDisplay && (
+          <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+            <span className="text-muted-foreground">Destination</span>
+            <span className="truncate font-semibold text-foreground">
+              {destinationDisplay}
+            </span>
+          </div>
+        )}
+        <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+          <span className="text-muted-foreground">Last Updated</span>
           <span className="dt-tabular font-semibold text-foreground">
             {formatRelativeTime(shipment.lastSyncedAt ?? shipment.updatedAt)}
           </span>
-        </div>
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
-          <span className="text-muted-foreground">Data Source</span>
-          <span className="font-semibold text-foreground uppercase">Supabase</span>
         </div>
       </section>
 
@@ -399,7 +393,7 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
           disabled={archiving}
           title={shipment.isArchived ? "Restore to active dashboard" : "Move to history"}
           aria-label={shipment.isArchived ? "Restore to active dashboard" : "Move to history"}
-          className="dt-card flex size-11 shrink-0 cursor-pointer items-center justify-center text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+          className="dt-card flex size-12 shrink-0 cursor-pointer items-center justify-center text-foreground transition-colors hover:bg-muted disabled:opacity-50"
         >
           {shipment.isArchived ? (
             <ArchiveRestore className="size-4" aria-hidden="true" />
@@ -413,18 +407,25 @@ export function ShipmentDetailView({ shipmentId }: ShipmentDetailViewProps) {
           onClick={() => setDeleteOpen(true)}
           title="Delete shipment"
           aria-label="Delete shipment"
-          className="dt-card flex size-11 shrink-0 cursor-pointer items-center justify-center text-destructive transition-colors hover:bg-destructive/10"
+          className="dt-card flex size-12 shrink-0 cursor-pointer items-center justify-center text-destructive transition-colors hover:bg-destructive/10"
         >
           <Trash2 className="size-4" aria-hidden="true" />
         </button>
 
         <Link
           href={shipment.isArchived ? "/history" : "/"}
-          className="flex h-11 flex-1 items-center justify-center rounded-[13px] bg-primary text-[0.78rem] font-semibold text-primary-foreground transition-opacity hover:opacity-88"
+          className="flex h-12 flex-1 items-center justify-center rounded-[13px] bg-primary text-[0.88rem] font-semibold text-primary-foreground transition-opacity hover:opacity-88"
         >
-          {shipment.isArchived ? "BACK TO HISTORY" : "BACK TO SHIPMENTS"}
+          {shipment.isArchived ? "Back to History" : "Back to Shipments"}
         </Link>
       </div>
+
+      <EditShipmentDialog
+        shipment={shipment}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        onSaved={(updated) => setFetchedLiveShipment(updated)}
+      />
 
       <DeleteShipmentDialog
         shipment={shipment}

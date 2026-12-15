@@ -34,8 +34,7 @@ export async function POST(_request: Request, context: RouteContext) {
         {
           shipment: existing,
           synced: false,
-          message:
-            "No live carrier API configured. Set TRACKING_PROVIDER and TRACKING_API_KEY in .env.local to sync carrier checkpoints.",
+          message: "Live carrier updates are currently unavailable.",
           meta: buildLiveStatusMeta(),
         },
         { status: 200 }

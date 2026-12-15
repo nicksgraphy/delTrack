@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, PackageCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function UnlockForm() {
   const router = useRouter();
@@ -58,8 +59,8 @@ function UnlockForm() {
               <PackageCheck className="size-5" strokeWidth={2.2} aria-hidden="true" />
             </span>
             <div className="leading-tight">
-              <span className="block text-[0.95rem] font-bold tracking-[-0.03em]">DELTRACK</span>
-              <span className="block text-[0.64rem] font-semibold tracking-[0.06em] uppercase opacity-75">
+              <span className="block text-[1rem] font-bold tracking-[-0.03em]">DelTrack</span>
+              <span className="block text-[0.72rem] font-medium opacity-75">
                 Personal Access
               </span>
             </div>
@@ -69,8 +70,8 @@ function UnlockForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4 p-5">
           <div>
-            <h1 className="text-[0.95rem] font-bold text-foreground">Unlock your shipments</h1>
-            <p className="mt-1 text-[0.74rem] leading-relaxed text-muted-foreground">
+            <h1 className="text-[1.08rem] font-bold text-foreground">Unlock your shipments</h1>
+            <p className="mt-1 text-[0.84rem] leading-relaxed text-muted-foreground">
               Enter your personal passcode. This device will stay signed in for 30 days.
             </p>
           </div>
@@ -88,7 +89,7 @@ function UnlockForm() {
               autoComplete="current-password"
               aria-label="Personal passcode"
               aria-invalid={Boolean(error)}
-              className="h-11 rounded-[12px] pr-10 font-mono text-[0.84rem]"
+              className="h-11 rounded-[12px] pr-10 font-mono text-[0.92rem]"
             />
             <button
               type="button"
@@ -107,14 +108,14 @@ function UnlockForm() {
           {error && (
             <p
               role="alert"
-              className="flex items-center gap-1.5 rounded-[10px] border px-3 py-2 text-[0.73rem]"
+              className="flex items-center gap-2 rounded-[10px] border px-3 py-2.5 text-[0.82rem]"
               style={{
                 backgroundColor: "var(--tint-exception-bg)",
                 borderColor: "var(--tint-exception-border)",
                 color: "var(--tint-exception-sub)",
               }}
             >
-              <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+              <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
               <span>{error}</span>
             </p>
           )}
@@ -122,7 +123,7 @@ function UnlockForm() {
           <button
             type="submit"
             disabled={submitting || !passcode.trim()}
-            className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-primary text-[0.8rem] font-semibold text-primary-foreground transition-opacity hover:opacity-88 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-primary text-[0.86rem] font-semibold text-primary-foreground transition-opacity hover:opacity-88 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? (
               <>
@@ -130,7 +131,7 @@ function UnlockForm() {
                 <span>Unlocking...</span>
               </>
             ) : (
-              <span>UNLOCK</span>
+              <span>Unlock</span>
             )}
           </button>
         </form>
@@ -141,7 +142,13 @@ function UnlockForm() {
 
 export default function UnlockPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <div className="mx-auto flex min-h-[68vh] max-w-sm items-center justify-center">
+          <Skeleton className="h-72 w-full rounded-[16px]" />
+        </div>
+      }
+    >
       <UnlockForm />
     </Suspense>
   );

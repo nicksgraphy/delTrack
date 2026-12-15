@@ -1,10 +1,10 @@
 import {
-  BadgeCheck,
+  CircleCheckBig,
+  Clock3,
   ClockAlert,
-  Hourglass,
-  Route,
-  ShieldAlert,
+  Navigation,
   Tag,
+  TriangleAlert,
   Truck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ import { SHIPMENT_STATUS_META, type ShipmentStatus } from "@/types/shipment";
 
 const STATUS_ICON_MAP = {
   pending: {
-    icon: Hourglass,
+    icon: Clock3,
     bg: "var(--muted)",
     fg: "var(--muted-foreground)",
     border: "var(--border)",
@@ -24,7 +24,7 @@ const STATUS_ICON_MAP = {
     border: "var(--icon-brand-border)",
   },
   in_transit: {
-    icon: Route,
+    icon: Navigation,
     bg: "var(--icon-blue-bg)",
     fg: "var(--icon-blue-fg)",
     border: "var(--icon-blue-border)",
@@ -36,13 +36,13 @@ const STATUS_ICON_MAP = {
     border: "var(--icon-orange-border)",
   },
   delivered: {
-    icon: BadgeCheck,
+    icon: CircleCheckBig,
     bg: "var(--icon-green-bg)",
     fg: "var(--icon-green-fg)",
     border: "var(--icon-green-border)",
   },
   exception: {
-    icon: ShieldAlert,
+    icon: TriangleAlert,
     bg: "var(--icon-rose-bg)",
     fg: "var(--icon-rose-fg)",
     border: "var(--icon-rose-border)",
@@ -118,8 +118,8 @@ export function StatusIconTile({
   return (
     <span
       className={cn(
-        "relative flex shrink-0 items-center justify-center border transition-transform duration-200",
-        size === "sm" ? "size-7 rounded-[8px]" : "size-10 rounded-[11px]",
+        "relative flex shrink-0 items-center justify-center border shadow-2xs transition-transform duration-200",
+        size === "sm" ? "size-8 rounded-[9px]" : "size-11 rounded-[12px]",
         highlight && "ring-2 ring-offset-2 ring-offset-card",
         className
       )}
@@ -131,8 +131,8 @@ export function StatusIconTile({
       }}
     >
       <Icon
-        className={size === "sm" ? "size-3.5" : "size-[18px]"}
-        strokeWidth={2}
+        className={size === "sm" ? "size-4" : "size-5"}
+        strokeWidth={1.9}
         aria-hidden="true"
       />
     </span>
