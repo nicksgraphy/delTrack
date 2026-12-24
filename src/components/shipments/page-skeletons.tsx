@@ -60,12 +60,13 @@ export function DashboardSkeleton() {
           <Skeleton className="h-9 w-64 rounded-[12px]" />
         </div>
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="dt-card flex h-[86px] items-center justify-between gap-4 px-4">
+          <div key={i} className="dt-card flex h-[108px] items-center justify-between gap-4 px-4">
             <div className="flex items-center gap-3.5">
               <Skeleton className="size-11 rounded-[12px]" />
               <div className="space-y-2">
                 <Skeleton className="h-4 w-40" />
-                <Skeleton className="h-3.5 w-52" />
+                <Skeleton className="h-5 w-16 rounded-[7px]" />
+                <Skeleton className="h-3.5 w-36" />
               </div>
             </div>
             <div className="flex items-center gap-2.5">
@@ -158,12 +159,13 @@ export function HistorySkeleton() {
 
       <div className="space-y-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="dt-card flex h-[86px] items-center justify-between gap-4 px-4">
+          <div key={i} className="dt-card flex h-[108px] items-center justify-between gap-4 px-4">
             <div className="flex items-center gap-3.5">
               <Skeleton className="size-11 rounded-[12px]" />
               <div className="space-y-2">
                 <Skeleton className="h-4 w-40" />
-                <Skeleton className="h-3.5 w-52" />
+                <Skeleton className="h-5 w-16 rounded-[7px]" />
+                <Skeleton className="h-3.5 w-36" />
               </div>
             </div>
             <Skeleton className="h-7 w-24 rounded-full" />

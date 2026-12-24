@@ -48,31 +48,33 @@ export function ShipmentCard({
   const currentLocation = getCurrentPackageLocation(shipment);
 
   return (
-    <div className="dt-card-interactive dt-fade-up group flex h-[90px] items-center justify-between gap-3 px-4">
-      {/* Main Clickable Link — Strict 2-Line Structure for Uniform Heights Across Every Row */}
+    <div className="dt-card-interactive dt-fade-up group flex h-[108px] items-center justify-between gap-3 px-4">
+      {/* Main Clickable Link — Uniform 3-Line Layout (Name / Carrier / Current City) */}
       <Link
         href={`/shipments/${shipment.id}`}
         className="flex min-w-0 flex-1 items-center gap-3.5"
       >
         <StatusIconTile status={shipment.status} className="group-hover:scale-105" />
 
-        <div className="min-w-0 flex-1 space-y-1.5">
-          {/* Line 1: Package Name on its own line */}
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {/* Line 1: Package Name */}
           <p className="truncate text-[0.98rem] leading-tight font-bold tracking-[-0.02em] text-foreground">
             {shipment.title || `#${shipment.trackingNumber}`}
           </p>
 
-          {/* Line 2: Carrier Badge + Current Package Location ONLY */}
-          <div className="flex min-w-0 items-center gap-2 text-[0.8rem] text-muted-foreground">
+          {/* Line 2: Carrier Badge */}
+          <div className="flex items-center">
             <CarrierBadge
               carrierCode={shipment.carrierCode}
               carrierName={shipment.carrierName}
             />
-            <span className="inline-flex min-w-0 items-center gap-1 truncate">
-              <MapPin className="size-3.5 shrink-0 opacity-75" aria-hidden="true" />
-              <span className="truncate font-medium">{currentLocation}</span>
-            </span>
           </div>
+
+          {/* Line 3: Current Package City */}
+          <p className="inline-flex min-w-0 items-center gap-1.5 truncate text-[0.8rem] text-muted-foreground">
+            <MapPin className="size-3.5 shrink-0 opacity-75" aria-hidden="true" />
+            <span className="truncate font-medium">{currentLocation}</span>
+          </p>
         </div>
       </Link>
 
