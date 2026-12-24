@@ -43,6 +43,7 @@ interface DashboardViewProps {
 }
 
 const SORT_LABELS: Record<ShipmentSortOption, string> = {
+  coming_soon: "Coming soon",
   updated_desc: "Recently updated",
   eta_asc: "Arriving soonest",
   created_desc: "Newest added",
@@ -79,7 +80,7 @@ export function DashboardView({ onOpenAddShipment }: DashboardViewProps) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatFilterKey>("all");
   const [carrierFilter, setCarrierFilter] = useState<CarrierCode | "all">("all");
-  const [sort, setSort] = useState<ShipmentSortOption>("updated_desc");
+  const [sort, setSort] = useState<ShipmentSortOption>("coming_soon");
   const [editTarget, setEditTarget] = useState<Shipment | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Shipment | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -345,12 +346,13 @@ export function DashboardView({ onOpenAddShipment }: DashboardViewProps) {
 
           <Select
             value={sort}
-            onValueChange={(val) => setSort((val ?? "updated_desc") as ShipmentSortOption)}
+            onValueChange={(val) => setSort((val ?? "coming_soon") as ShipmentSortOption)}
           >
             <SelectTrigger className="h-9 w-[185px] rounded-[10px] bg-card text-[0.8rem]">
               <SelectValue>{SORT_LABELS[sort]}</SelectValue>
             </SelectTrigger>
             <SelectContent className="font-mono text-sm">
+              <SelectItem value="coming_soon">Coming soon</SelectItem>
               <SelectItem value="updated_desc">Recently updated</SelectItem>
               <SelectItem value="eta_asc">Arriving soonest</SelectItem>
               <SelectItem value="created_desc">Newest added</SelectItem>

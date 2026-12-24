@@ -120,4 +120,23 @@ describe("demo-store CRUD & isolation", () => {
     assert.equal(etaSorted[0]?.id, "demo-2");
     assert.equal(etaSorted[1]?.id, "demo-3");
   });
+
+  it("sorts shipments by coming_soon priority by default (out_for_delivery -> delivered)", () => {
+    const now = new Date("2026-12-14T16:00:00.000Z");
+    const seed = createInitialDemoShipments(now);
+
+    const prioritySorted = filterAndSortShipments(seed, { archived: "false" });
+    const statuses = prioritySorted.map((s) => s.status);
+
+    assert.equal(statuses[0], "out_for_delivery");
+    assert.equal(statuses[1], "in_transit");
+    assert.equal(statuses[2], "in_transit");
+    assert.equal(statuses[3], "exception");
+    assert.equal(statuses[4], "info_received");
+    assert.equal(statuses[5], "delivered");
+
+    // In-transit items should be ordered by soonest ETA within the same priority tier
+    assert.equal(prioritySorted[1]?.id, "demo-2");
+    assert.equal(prioritySorted[2]?.id, "demo-3");
+  });
 });

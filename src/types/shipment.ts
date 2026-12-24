@@ -29,12 +29,42 @@ export const CARRIER_CODES = [
 export type CarrierCode = (typeof CARRIER_CODES)[number];
 
 export const SHIPMENT_SORT_OPTIONS = [
+  "coming_soon",
   "updated_desc",
   "eta_asc",
   "created_desc",
 ] as const;
 
 export type ShipmentSortOption = (typeof SHIPMENT_SORT_OPTIONS)[number];
+
+export const SHIPMENT_STATUS_PRIORITY: Record<ShipmentStatus, number> = {
+  out_for_delivery: 0,
+  in_transit: 1,
+  exception: 2,
+  info_received: 3,
+  pending: 4,
+  delivered: 5,
+  expired: 6,
+};
+
+export function compareShipmentsByComingSoon(a: Shipment, b: Shipment): number {
+  const rankDiff = SHIPMENT_STATUS_PRIORITY[a.status] - SHIPMENT_STATUS_PRIORITY[b.status];
+  if (rankDiff !== 0) return rankDiff;
+
+  // Within delivered/expired, show most recent first
+  if (a.status === "delivered" || a.status === "expired") {
+    const aTime = Date.parse(a.deliveredAt ?? a.updatedAt);
+    const bTime = Date.parse(b.deliveredAt ?? b.updatedAt);
+    return bTime - aTime;
+  }
+
+  // Within active statuses, show soonest ETA first, then most recently updated
+  const aEta = a.estimatedDeliveryAt ? Date.parse(a.estimatedDeliveryAt) : Number.POSITIVE_INFINITY;
+  const bEta = b.estimatedDeliveryAt ? Date.parse(b.estimatedDeliveryAt) : Number.POSITIVE_INFINITY;
+  if (aEta !== bEta) return aEta - bEta;
+
+  return Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
+}
 
 export interface CarrierDefinition {
   code: CarrierCode;
