@@ -10,7 +10,11 @@ import type {
   ParsedUpdateShipmentInput,
   ShipmentQueryInput,
 } from "@/lib/validation/shipment-schema";
-import type { CarrierCode, Shipment } from "@/types/shipment";
+import {
+  compareShipmentsByComingSoon,
+  type CarrierCode,
+  type Shipment,
+} from "@/types/shipment";
 
 export const DEMO_STORAGE_KEY = "deltrack-demo-shipments-v1";
 
@@ -29,7 +33,7 @@ export function filterAndSortShipments(
   const statusFilter = query.status ?? "all";
   const carrierFilter = query.carrier ?? "all";
   const searchTerm = (query.search ?? "").trim().toLowerCase();
-  const sort = query.sort ?? "updated_desc";
+  const sort = query.sort ?? "coming_soon";
 
   const filtered = shipments.filter((shipment) => {
     if (archivedFilter === "false" && shipment.isArchived) return false;
@@ -60,6 +64,10 @@ export function filterAndSortShipments(
   });
 
   return [...filtered].sort((a, b) => {
+    if (sort === "coming_soon") {
+      return compareShipmentsByComingSoon(a, b);
+    }
+
     if (sort === "eta_asc") {
       const aEta = a.estimatedDeliveryAt ? Date.parse(a.estimatedDeliveryAt) : Number.POSITIVE_INFINITY;
       const bEta = b.estimatedDeliveryAt ? Date.parse(b.estimatedDeliveryAt) : Number.POSITIVE_INFINITY;

@@ -93,7 +93,7 @@ export const shipmentQuerySchema = z.object({
     .enum(["true", "false", "all"])
     .optional()
     .default("false"),
-  sort: shipmentSortSchema.optional().default("updated_desc"),
+  sort: shipmentSortSchema.optional().default("coming_soon"),
 });
 
 export type ShipmentQueryInput = z.output<typeof shipmentQuerySchema>;
