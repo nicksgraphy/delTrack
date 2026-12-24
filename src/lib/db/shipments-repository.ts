@@ -11,7 +11,11 @@ import {
 import { getSupabaseServerClient } from "@/lib/db/supabase-server";
 import type { ProviderTrackingSnapshot } from "@/lib/tracking/provider";
 import type { ParsedUpdateShipmentInput, ShipmentQueryInput } from "@/lib/validation/shipment-schema";
-import type { CarrierCode, Shipment } from "@/types/shipment";
+import {
+  compareShipmentsByComingSoon,
+  type CarrierCode,
+  type Shipment,
+} from "@/types/shipment";
 
 export interface CreateLiveShipmentRecord {
   trackingNumber: string;
@@ -125,7 +129,15 @@ export async function listLiveShipments(query: ShipmentQueryInput): Promise<Ship
   const rows = (data ?? []) as ShipmentRow[];
   const eventsByShipmentId = await fetchEventsForShipmentIds(rows.map((r) => r.id));
 
-  return rows.map((row) => mapShipmentRowToDomain(row, eventsByShipmentId.get(row.id) ?? []));
+  const mapped = rows.map((row) =>
+    mapShipmentRowToDomain(row, eventsByShipmentId.get(row.id) ?? [])
+  );
+
+  if (query.sort === "coming_soon") {
+    return mapped.sort(compareShipmentsByComingSoon);
+  }
+
+  return mapped;
 }
 
 export async function getLiveShipmentById(id: string): Promise<Shipment | null> {

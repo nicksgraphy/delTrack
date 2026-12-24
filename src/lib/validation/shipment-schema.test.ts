@@ -96,7 +96,7 @@ describe("shipmentQuerySchema", () => {
       status: "all",
       carrier: "all",
       archived: "false",
-      sort: "updated_desc",
+      sort: "coming_soon",
     });
   });
 });
